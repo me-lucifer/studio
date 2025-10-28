@@ -3,7 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { vehicles, fuelEntries } from '@/lib/data';
 import { Truck, Wrench, Fuel, Gauge, CircleOff, Banknote } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { DateRange } from 'react-day-picker';
 import { isWithinInterval } from 'date-fns';
 
@@ -12,6 +12,12 @@ interface StatsCardsProps {
 }
 
 export function StatsCards({ dateRange }: StatsCardsProps) {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   const filteredData = useMemo(() => {
     if (!dateRange || !dateRange.from || !dateRange.to) {
       const today = new Date();
@@ -83,6 +89,10 @@ export function StatsCards({ dateRange }: StatsCardsProps) {
     },
   ];
 
+  if (!isClient) {
+    return null;
+  }
+  
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
       {stats.map((stat) => (
