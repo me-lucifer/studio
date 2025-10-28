@@ -2,10 +2,11 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { vehicles, fuelEntries } from '@/lib/data';
-import { Truck, Wrench, Fuel, Gauge, CircleOff, Banknote } from 'lucide-react';
+import { Truck, Wrench, Fuel, Gauge, CircleOff, Banknote, HelpCircle } from 'lucide-react';
 import { useMemo, useState, useEffect } from 'react';
 import { DateRange } from 'react-day-picker';
 import { isWithinInterval } from 'date-fns';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 
 interface StatsCardsProps {
   dateRange?: DateRange;
@@ -55,19 +56,22 @@ export function StatsCards({ dateRange }: StatsCardsProps) {
       title: 'Active Vehicles',
       value: vehicles.filter((v) => v.status === 'Active').length,
       icon: Truck,
-      color: 'text-green-500',
+      color: 'text-success-foreground',
+      bgColor: 'bg-success',
     },
     {
       title: 'In Maintenance',
       value: vehicles.filter((v) => v.status === 'Maintenance').length,
       icon: Wrench,
-      color: 'text-yellow-500',
+      color: 'text-warning-foreground',
+      bgColor: 'bg-warning',
     },
     {
       title: 'Down',
       value: vehicles.filter((v) => v.status === 'Down').length,
       icon: CircleOff,
-      color: 'text-red-500',
+      color: 'text-destructive-foreground',
+      bgColor: 'bg-destructive',
     },
     {
       title: 'Fuel Today',
@@ -86,6 +90,7 @@ export function StatsCards({ dateRange }: StatsCardsProps) {
       value: `${odoDeltaToday.toLocaleString()} km`,
       icon: Gauge,
       color: 'text-indigo-500',
+      tooltip: 'Sum of distance traveled between refueling stops for the selected period. Formula: sum(odo_delta_km)',
     },
   ];
 
@@ -99,7 +104,19 @@ export function StatsCards({ dateRange }: StatsCardsProps) {
         <Card key={stat.title}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-            <stat.icon className={`h-5 w-5 ${stat.color}`} />
+            <div className="flex items-center gap-2">
+              {stat.tooltip && (
+                <Tooltip>
+                  <TooltipTrigger>
+                    <HelpCircle className="h-4 w-4 text-muted-foreground cursor-help" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{stat.tooltip}</p>
+                  </TooltipContent>
+                </Tooltip>
+              )}
+              <stat.icon className={`h-5 w-5 ${stat.color} ${stat.bgColor ? `${stat.bgColor} p-0.5 rounded-sm` : ''}`} />
+            </div>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stat.value}</div>

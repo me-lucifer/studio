@@ -37,14 +37,14 @@ import { format } from 'date-fns';
 
 const priorityVariant = {
   Low: 'secondary',
-  Medium: 'default',
+  Medium: 'warning',
   High: 'destructive',
 } as const;
 
 const statusVariant = {
     Scheduled: 'secondary',
-    'In Progress': 'default',
-    Completed: 'default',
+    'In Progress': 'warning',
+    Completed: 'success',
     Deferred: 'destructive',
 } as const;
 

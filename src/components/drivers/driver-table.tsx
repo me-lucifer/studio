@@ -33,7 +33,7 @@ interface DriverTableProps {
 }
 
 const statusVariant = {
-  Active: 'default',
+  Active: 'success',
   'On Leave': 'secondary',
 } as const;
 

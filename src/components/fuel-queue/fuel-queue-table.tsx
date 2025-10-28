@@ -64,8 +64,8 @@ interface FuelQueueTableProps {
 type TabValue = 'all' | 'submitted' | 'flagged' | 'approved' | 'rejected';
 
 const statusVariant = {
-  Submitted: 'secondary',
-  Approved: 'default',
+  Submitted: 'warning',
+  Approved: 'success',
   Rejected: 'destructive',
 } as const;
 

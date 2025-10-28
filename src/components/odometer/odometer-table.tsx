@@ -30,8 +30,8 @@ interface OdometerTableProps {
 }
 
 const statusVariant = {
-  Submitted: 'secondary',
-  Approved: 'default',
+  Submitted: 'warning',
+  Approved: 'success',
   Rejected: 'destructive',
 } as const;
 
@@ -46,8 +46,8 @@ export function OdometerTable({
     drivers.find((d) => d.id === driverId);
 
   const getOcrBadgeVariant = (confidence: number) => {
-    if (confidence > 95) return 'default';
-    if (confidence > 85) return 'secondary';
+    if (confidence > 95) return 'success';
+    if (confidence > 85) return 'warning';
     return 'destructive';
   };
 

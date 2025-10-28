@@ -32,8 +32,8 @@ interface VehicleTableProps {
 }
 
 const statusVariant = {
-  Active: 'default',
-  Maintenance: 'secondary',
+  Active: 'success',
+  Maintenance: 'warning',
   Down: 'destructive',
 } as const;
 

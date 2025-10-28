@@ -129,7 +129,7 @@ export function AlertsPanel({
                     className={`mt-1 p-2 rounded-full ${
                       alert.type === 'fuel'
                         ? 'bg-destructive/10 text-destructive'
-                        : 'bg-yellow-500/10 text-yellow-600'
+                        : 'bg-warning/10 text-warning-foreground'
                     }`}
                   >
                     <alert.icon className="h-5 w-5" />

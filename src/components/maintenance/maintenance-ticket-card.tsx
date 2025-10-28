@@ -29,7 +29,7 @@ interface MaintenanceTicketCardProps {
 
 const priorityVariant = {
   Low: 'secondary',
-  Medium: 'default',
+  Medium: 'warning',
   High: 'destructive',
 } as const;
 
