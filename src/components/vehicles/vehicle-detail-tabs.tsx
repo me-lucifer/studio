@@ -2,12 +2,12 @@
 'use client';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Vehicle } from '@/lib/types';
 import { VehicleOverviewTab } from './vehicle-overview-tab';
 import { VehicleFuelTab } from './vehicle-fuel-tab';
 import { VehicleOdometerTab } from './vehicle-odometer-tab';
 import { VehicleMaintenanceTab } from './vehicle-maintenance-tab';
+import { VehicleDocumentsTab } from './vehicle-documents-tab';
 
 interface VehicleDetailTabsProps {
     vehicle: Vehicle;
@@ -37,15 +37,7 @@ export function VehicleDetailTabs({ vehicle, onScheduleMaintenance }: VehicleDet
         <VehicleMaintenanceTab vehicle={vehicle} onScheduleMaintenance={onScheduleMaintenance} />
       </TabsContent>
       <TabsContent value="documents">
-        <Card>
-          <CardHeader>
-            <CardTitle>Vehicle Documents</CardTitle>
-            <CardDescription>Registration, insurance, and other documents for {vehicle.plate}.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p>Document management coming soon...</p>
-          </CardContent>
-        </Card>
+        <VehicleDocumentsTab vehicle={vehicle} />
       </TabsContent>
     </Tabs>
   );
