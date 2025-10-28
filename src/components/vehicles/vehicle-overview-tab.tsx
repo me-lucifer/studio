@@ -100,7 +100,7 @@ export function VehicleOverviewTab({ vehicle }: VehicleOverviewTabProps) {
         date: parseISO(e.ts),
         type: 'Fuel',
         description: `Fueled ${e.fuel_l.toFixed(2)}L at ${e.station}`,
-        link: `/fuel-queue`,
+        link: `/fuel-queue?entryId=${e.id}`,
     }));
 
     const maintenanceActivity: ActivityEvent[] = maintenanceTickets.filter(t => t.vehicle_id === vehicle.id).slice(0, 5).map(t => ({
@@ -165,12 +165,12 @@ export function VehicleOverviewTab({ vehicle }: VehicleOverviewTabProps) {
                 </h4>
                 {vehicleData.nextService ? (
                   <>
-                    <p className="flex items-center gap-2">
+                    <div className="flex items-center gap-2">
                       <strong>Date:</strong>
                       <Badge variant={getServiceBadgeVariant(parseISO(vehicleData.nextService.due_date))}>
                         {format(new Date(vehicleData.nextService.due_date), 'PP')}
                       </Badge>
-                    </p>
+                    </div>
                     <p>
                       <strong>Vendor:</strong> {vehicleData.nextService.vendor}
                     </p>
