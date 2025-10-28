@@ -1,10 +1,13 @@
 
+'use client';
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Vehicle } from '@/lib/types';
 import { Button } from '../ui/button';
 import { PlusCircle } from 'lucide-react';
 import { VehicleOverviewTab } from './vehicle-overview-tab';
+import { VehicleFuelTab } from './vehicle-fuel-tab';
 
 interface VehicleDetailTabsProps {
     vehicle: Vehicle;
@@ -25,15 +28,7 @@ export function VehicleDetailTabs({ vehicle, onScheduleMaintenance }: VehicleDet
         <VehicleOverviewTab vehicle={vehicle} />
       </TabsContent>
       <TabsContent value="fuel">
-        <Card>
-          <CardHeader>
-            <CardTitle>Fuel History</CardTitle>
-            <CardDescription>Detailed fuel entry records for {vehicle.plate}.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p>Fuel history content coming soon...</p>
-          </CardContent>
-        </Card>
+        <VehicleFuelTab vehicle={vehicle} />
       </TabsContent>
       <TabsContent value="odometer">
         <Card>
