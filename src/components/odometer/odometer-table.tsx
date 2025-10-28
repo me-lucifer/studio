@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -40,6 +41,12 @@ export function OdometerTable({
   vehicles,
   drivers,
 }: OdometerTableProps) {
+  const [isClient, setIsClient] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   const getVehicle = (vehicleId: string) =>
     vehicles.find((v) => v.id === vehicleId);
   const getDriver = (driverId: string) =>
@@ -71,7 +78,7 @@ export function OdometerTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {fuelEntries.map((entry) => {
+            {isClient && fuelEntries.length > 0 ? fuelEntries.map((entry) => {
               const vehicle = getVehicle(entry.vehicle_id);
               const driver = getDriver(entry.driver_id);
               return (
@@ -125,7 +132,13 @@ export function OdometerTable({
                   </TableCell>
                 </TableRow>
               );
-            })}
+            }) : (
+              <TableRow>
+                <TableCell colSpan={9} className="h-24 text-center">
+                  {isClient ? 'No odometer entries found.' : 'Loading...'}
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </CardContent>
