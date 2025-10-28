@@ -8,10 +8,15 @@ import { Button } from '@/components/ui/button';
 import { Download } from 'lucide-react';
 import { exportToCsv } from '@/lib/utils';
 import { format } from 'date-fns';
+import { useState, useEffect } from 'react';
+import { FuelEntry } from '@/lib/types';
 
 export default function FuelQueuePage() {
+  // We manage state here in case it needs to be passed to other components
+  const [entries, setEntries] = useState<FuelEntry[]>(fuelEntries);
+
   const handleExport = () => {
-    const dataToExport = fuelEntries.map(entry => {
+    const dataToExport = entries.map(entry => {
         const vehicle = vehicles.find(v => v.id === entry.vehicle_id);
         const driver = drivers.find(d => d.id === entry.driver_id);
         return {
@@ -43,7 +48,7 @@ export default function FuelQueuePage() {
         </Button>
       </PageHeader>
       <FuelQueueTable
-        fuelEntries={fuelEntries}
+        fuelEntries={entries}
         vehicles={vehicles}
         drivers={drivers}
       />

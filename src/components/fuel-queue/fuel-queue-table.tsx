@@ -55,6 +55,7 @@ import { Separator } from '../ui/separator';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+import { useToast } from '@/hooks/use-toast';
 
 interface FuelQueueTableProps {
   fuelEntries: FuelEntry[];
@@ -71,7 +72,7 @@ const statusVariant = {
 } as const;
 
 export function FuelQueueTable({
-  fuelEntries,
+  fuelEntries: initialFuelEntries,
   vehicles,
   drivers,
 }: FuelQueueTableProps) {
@@ -79,10 +80,25 @@ export function FuelQueueTable({
   const [selectedEntry, setSelectedEntry] = React.useState<FuelEntry | null>(null);
   const [isSheetOpen, setIsSheetOpen] = React.useState(false);
   const [isClient, setIsClient] = React.useState(false);
+  const [fuelEntries, setFuelEntries] = React.useState(initialFuelEntries);
+  const { toast } = useToast();
 
   React.useEffect(() => {
     setIsClient(true);
   }, []);
+  
+  const handleStatusChange = (entryId: string, newStatus: 'Approved' | 'Rejected') => {
+    setFuelEntries(prevEntries => 
+        prevEntries.map(entry => 
+            entry.id === entryId ? { ...entry, status: newStatus } : entry
+        )
+    );
+    toast({
+        title: `Entry ${newStatus}`,
+        description: `The fuel entry has been marked as ${newStatus.toLowerCase()}.`,
+    });
+    setIsSheetOpen(false);
+  };
 
   const getVehicle = (vehicleId: string) => vehicles.find((v) => v.id === vehicleId);
   const getDriver = (driverId: string) => drivers.find((d) => d.id === driverId);
@@ -118,11 +134,11 @@ export function FuelQueueTable({
     <>
       <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as TabValue)}>
         <TabsList>
-          <TabsTrigger value="all">All</TabsTrigger>
-          <TabsTrigger value="submitted">Submitted</TabsTrigger>
-          <TabsTrigger value="flagged">Flagged</TabsTrigger>
-          <TabsTrigger value="approved">Approved</TabsTrigger>
-          <TabsTrigger value="rejected">Rejected</TabsTrigger>
+          <TabsTrigger value="all">All ({fuelEntries.length})</TabsTrigger>
+          <TabsTrigger value="submitted">Submitted ({fuelEntries.filter(e => e.status === 'Submitted').length})</TabsTrigger>
+          <TabsTrigger value="flagged">Flagged ({fuelEntries.filter(e => e.flags.length > 0).length})</TabsTrigger>
+          <TabsTrigger value="approved">Approved ({fuelEntries.filter(e => e.status === 'Approved').length})</TabsTrigger>
+          <TabsTrigger value="rejected">Rejected ({fuelEntries.filter(e => e.status === 'Rejected').length})</TabsTrigger>
         </TabsList>
         <TabsContent value={activeTab}>
           <Card>
@@ -189,7 +205,7 @@ export function FuelQueueTable({
                               <DropdownMenuSeparator />
                               <AlertDialog>
                                 <AlertDialogTrigger asChild>
-                                  <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                                  <DropdownMenuItem onSelect={(e) => e.preventDefault()} disabled={entry.status !== 'Submitted'}>
                                     <CheckCircle className="mr-2 h-4 w-4" />
                                     Approve
                                   </DropdownMenuItem>
@@ -204,13 +220,13 @@ export function FuelQueueTable({
                                     <Textarea placeholder="Optional note..."/>
                                     <AlertDialogFooter>
                                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                        <AlertDialogAction>Approve</AlertDialogAction>
+                                        <AlertDialogAction onClick={() => handleStatusChange(entry.id, 'Approved')}>Approve</AlertDialogAction>
                                     </AlertDialogFooter>
                                 </AlertDialogContent>
                               </AlertDialog>
                               <AlertDialog>
                                 <AlertDialogTrigger asChild>
-                                    <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10" onSelect={(e) => e.preventDefault()}>
+                                    <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10" onSelect={(e) => e.preventDefault()} disabled={entry.status !== 'Submitted'}>
                                         <XCircle className="mr-2 h-4 w-4" />
                                         Reject
                                     </DropdownMenuItem>
@@ -225,7 +241,7 @@ export function FuelQueueTable({
                                     <Textarea placeholder="Reason for rejection..."/>
                                     <AlertDialogFooter>
                                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                        <AlertDialogAction>Reject</AlertDialogAction>
+                                        <AlertDialogAction onClick={() => handleStatusChange(entry.id, 'Rejected')}>Reject</AlertDialogAction>
                                     </AlertDialogFooter>
                                 </AlertDialogContent>
                               </AlertDialog>
@@ -320,12 +336,6 @@ export function FuelQueueTable({
                   </div>
                   <Separator />
 
-                  <h3 className="font-semibold text-lg flex items-center gap-2"><ShoppingCart size={20} /> Transaction</h3>
-                  <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div><strong>Payment Method:</strong> <Badge variant="secondary" className="capitalize">{selectedEntry.payment}</Badge></div>
-                  </div>
-                  <Separator />
-
                   <h3 className="font-semibold text-lg flex items-center gap-2"><Paperclip size={20} /> Attachments</h3>
                   <div className="grid grid-cols-3 gap-4">
                     {receiptImg && <a href={receiptImg.imageUrl} target="_blank"><Image data-ai-hint="receipt" src={receiptImg.imageUrl} alt="Receipt" width={200} height={300} className="rounded-md" /></a>}
@@ -337,46 +347,50 @@ export function FuelQueueTable({
                 </div>
             </div>
             <SheetFooter className="bg-background pt-4 -mx-6 px-6 pb-6 border-t sticky bottom-0">
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="outline" className="flex-1 sm:flex-initial">
-                        <CheckCircle className="mr-2 h-4 w-4" /> Approve
-                    </Button>
-                  </AlertDialogTrigger>
-                   <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>Approve Fuel Entry?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                This action will mark the fuel entry as approved. You can add an optional note.
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <Textarea placeholder="Optional note..."/>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction>Approve</AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
-                <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                        <Button variant="destructive" className="flex-1 sm:flex-initial">
-                            <XCircle className="mr-2 h-4 w-4" /> Reject
+                {selectedEntry.status === 'Submitted' && (
+                  <>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="outline" className="flex-1 sm:flex-initial">
+                            <CheckCircle className="mr-2 h-4 w-4" /> Approve
                         </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>Reject Fuel Entry?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                This action will mark the fuel entry as rejected. Please provide a reason.
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <Textarea placeholder="Reason for rejection..."/>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction>Reject</AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
+                      </AlertDialogTrigger>
+                       <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Approve Fuel Entry?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action will mark the fuel entry as approved. You can add an optional note.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <Textarea placeholder="Optional note..."/>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleStatusChange(selectedEntry!.id, 'Approved')}>Approve</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="destructive" className="flex-1 sm:flex-initial">
+                                <XCircle className="mr-2 h-4 w-4" /> Reject
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Reject Fuel Entry?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action will mark the fuel entry as rejected. Please provide a reason.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <Textarea placeholder="Reason for rejection..."/>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleStatusChange(selectedEntry!.id, 'Rejected')}>Reject</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                  </>
+                )}
                 <SheetClose asChild>
                     <Button variant="secondary" className="flex-1 sm:flex-initial sm:ml-auto">Close</Button>
                 </SheetClose>
