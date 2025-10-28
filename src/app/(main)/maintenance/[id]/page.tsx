@@ -47,7 +47,7 @@ import {
 } from '@/components/ui/breadcrumb';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
-import { format } from 'date-fns';
+import { format, subDays } from 'date-fns';
 import { MaintenanceTicket, MaintenanceTicketStatus } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import {
