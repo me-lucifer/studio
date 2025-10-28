@@ -6,49 +6,19 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useAuth, useUser } from '@/firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
 import { Tractor } from 'lucide-react';
-import { redirect } from 'next/navigation';
-import { useToast } from '@/hooks/use-toast';
+import { redirect, useRouter } from 'next/navigation';
 
 export default function LoginPage() {
-  const auth = useAuth();
-  const { user, loading } = useUser();
-  const { toast } = useToast();
+  const router = useRouter();
   const [email, setEmail] = useState('fleet.manager@sas.com');
   const [password, setPassword] = useState('password');
 
-  const handleSignIn = async (e: React.FormEvent) => {
+  const handleSignIn = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!auth) return;
-
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-      // Redirect is handled by the useEffect below
-    } catch (error: any) {
-      console.error('Error signing in:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Sign-in Failed',
-        description: error.message || 'Please check your credentials and try again.',
-      });
-    }
+    // Bypass authentication and redirect to dashboard
+    router.push('/dashboard');
   };
-
-  useEffect(() => {
-    if (!loading && user) {
-      redirect('/dashboard');
-    }
-  }, [user, loading]);
-
-  if (loading || user) {
-    return (
-      <div className="flex h-screen w-full items-center justify-center">
-        <Tractor className="h-12 w-12 animate-pulse" />
-      </div>
-    );
-  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/50">

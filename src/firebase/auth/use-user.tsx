@@ -2,33 +2,45 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { onAuthStateChanged, type User } from 'firebase/auth';
-import { useAuth } from '@/firebase/provider';
+import { type User } from 'firebase/auth';
 
 interface UseUser {
   user: User | null;
   loading: boolean;
 }
 
+// Mock user data for demo purposes
+const mockUser = {
+  uid: 'mock-user-id',
+  email: 'fleet.manager@sas.com',
+  displayName: 'Fleet Manager',
+  photoURL: null,
+  emailVerified: true,
+  isAnonymous: false,
+  metadata: {},
+  providerData: [],
+  refreshToken: '',
+  tenantId: null,
+  delete: async () => {},
+  getIdToken: async () => 'mock-token',
+  getIdTokenResult: async () => ({
+    token: 'mock-token',
+    expirationTime: '',
+    authTime: '',
+    issuedAtTime: '',
+    signInProvider: null,
+    signInSecondFactor: null,
+    claims: {},
+  }),
+  reload: async () => {},
+  toJSON: () => ({}),
+} as User;
+
+
 export function useUser(): UseUser {
-  const auth = useAuth();
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!auth) {
-      // If auth is not ready, don't do anything.
-      // The loading state will remain true until auth is available.
-      return;
-    }
-
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      setLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, [auth]);
-
-  return { user, loading };
+  // Return a mock user to bypass authentication for the prototype
+  return {
+    user: mockUser,
+    loading: false,
+  };
 }
