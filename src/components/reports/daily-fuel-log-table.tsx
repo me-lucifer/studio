@@ -1,6 +1,7 @@
 
 'use client';
 
+import * as React from 'react';
 import {
     Table,
     TableBody,
@@ -20,6 +21,11 @@ interface DailyFuelLogTableProps {
 }
 
 export function DailyFuelLogTable({ entries }: DailyFuelLogTableProps) {
+    const [isClient, setIsClient] = React.useState(false);
+
+    React.useEffect(() => {
+      setIsClient(true);
+    }, []);
 
     const totals = useMemo(() => {
         return entries.reduce((acc, entry) => {
@@ -47,7 +53,7 @@ export function DailyFuelLogTable({ entries }: DailyFuelLogTableProps) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {entries.length > 0 ? entries.map((entry) => (
+            {isClient && entries.length > 0 ? entries.map((entry) => (
               <TableRow key={entry.id}>
                 <TableCell>{format(new Date(entry.ts), 'PPpp')}</TableCell>
                 <TableCell>{entry.vehicle_id}</TableCell>
@@ -61,21 +67,23 @@ export function DailyFuelLogTable({ entries }: DailyFuelLogTableProps) {
             )) : (
                 <TableRow>
                     <TableCell colSpan={8} className="h-24 text-center">
-                        No results found.
+                        {isClient ? 'No results found.' : 'Loading...'}
                     </TableCell>
                 </TableRow>
             )}
           </TableBody>
-          <TableFooter>
-            <TableRow>
-                <TableCell colSpan={3}><strong>Totals</strong></TableCell>
-                <TableCell><strong>{totals.deltaOdometer.toLocaleString()} km</strong></TableCell>
-                <TableCell><strong>{totals.quantity.toFixed(2)} L</strong></TableCell>
-                <TableCell></TableCell>
-                <TableCell><strong>{totals.totalCost.toFixed(2)} OMR</strong></TableCell>
-                <TableCell></TableCell>
-            </TableRow>
-          </TableFooter>
+          {isClient && entries.length > 0 && (
+            <TableFooter>
+                <TableRow>
+                    <TableCell colSpan={3}><strong>Totals</strong></TableCell>
+                    <TableCell><strong>{totals.deltaOdometer.toLocaleString()} km</strong></TableCell>
+                    <TableCell><strong>{totals.quantity.toFixed(2)} L</strong></TableCell>
+                    <TableCell></TableCell>
+                    <TableCell><strong>{totals.totalCost.toFixed(2)} OMR</strong></TableCell>
+                    <TableCell></TableCell>
+                </TableRow>
+            </TableFooter>
+          )}
         </Table>
       </CardContent>
     </Card>
