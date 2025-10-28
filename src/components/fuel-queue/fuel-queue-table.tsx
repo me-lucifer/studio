@@ -38,7 +38,7 @@ import {
   } from "@/components/ui/alert-dialog"
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal, Eye, CheckCircle, XCircle, AlertTriangle, User, Truck, Gauge, Fuel, ShoppingCart, StickyNote, Paperclip, FileImage } from 'lucide-react';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { type Vehicle, type Driver, type FuelEntry } from '@/lib/types';
 import { format } from 'date-fns';
 import {
@@ -61,6 +61,7 @@ interface FuelQueueTableProps {
   fuelEntries: FuelEntry[];
   vehicles: Vehicle[];
   drivers: Driver[];
+  onFilteredEntriesChange?: (entries: FuelEntry[]) => void;
 }
 
 type TabValue = 'all' | 'submitted' | 'flagged' | 'approved' | 'rejected';
@@ -75,6 +76,7 @@ export function FuelQueueTable({
   fuelEntries: initialFuelEntries,
   vehicles,
   drivers,
+  onFilteredEntriesChange,
 }: FuelQueueTableProps) {
   const [activeTab, setActiveTab] = React.useState<TabValue>('all');
   const [selectedEntry, setSelectedEntry] = React.useState<FuelEntry | null>(null);
@@ -111,11 +113,17 @@ export function FuelQueueTable({
   const filteredEntries = React.useMemo(() => {
     if (!isClient) return [];
     if (activeTab === 'all') return fuelEntries;
-    if (activeTab === 'flagged') return fuelEntries.filter(e => e.flags.length > 0);
+    if (activeTab === 'flagged') return fuelEntries.filter(e => e.flags.length > 0 && e.status === 'Submitted');
     return fuelEntries.filter(
       (entry) => entry.status.toLowerCase() === activeTab
     );
   }, [activeTab, fuelEntries, isClient]);
+
+  React.useEffect(() => {
+    if (onFilteredEntriesChange) {
+      onFilteredEntriesChange(filteredEntries);
+    }
+  }, [filteredEntries, onFilteredEntriesChange]);
 
   const flagIcons: { [key: string]: React.ElementType } = {
     'odo delta high': AlertTriangle,
@@ -136,7 +144,7 @@ export function FuelQueueTable({
         <TabsList>
           <TabsTrigger value="all">All ({fuelEntries.length})</TabsTrigger>
           <TabsTrigger value="submitted">Submitted ({fuelEntries.filter(e => e.status === 'Submitted').length})</TabsTrigger>
-          <TabsTrigger value="flagged">Flagged ({fuelEntries.filter(e => e.flags.length > 0).length})</TabsTrigger>
+          <TabsTrigger value="flagged">Flagged ({fuelEntries.filter(e => e.flags.length > 0 && e.status === 'Submitted').length})</TabsTrigger>
           <TabsTrigger value="approved">Approved ({fuelEntries.filter(e => e.status === 'Approved').length})</TabsTrigger>
           <TabsTrigger value="rejected">Rejected ({fuelEntries.filter(e => e.status === 'Rejected').length})</TabsTrigger>
         </TabsList>
