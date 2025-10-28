@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -24,7 +25,7 @@ import { type Vehicle, type Driver, type FuelEntry } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { format, isAfter, parseISO } from 'date-fns';
 import Link from 'next/link';
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 
 interface DriverTableProps {
   drivers: Driver[];
@@ -38,6 +39,12 @@ const statusVariant = {
 } as const;
 
 export function DriverTable({ drivers, vehicles, fuelEntries }: DriverTableProps) {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   const driverData = useMemo(() => {
     return drivers.map(driver => {
       const assignedVehicle = vehicles.find(v => v.driver_id === driver.id);
@@ -77,7 +84,7 @@ export function DriverTable({ drivers, vehicles, fuelEntries }: DriverTableProps
             </TableRow>
           </TableHeader>
           <TableBody>
-            {driverData.length > 0 ? driverData.map((driver) => {
+            {isClient && driverData.length > 0 ? driverData.map((driver) => {
               const driverAvatar = PlaceHolderImages.find(img => img.id === driver.avatar);
               return (
                 <TableRow key={driver.id}>
@@ -133,7 +140,7 @@ export function DriverTable({ drivers, vehicles, fuelEntries }: DriverTableProps
             }) : (
                 <TableRow>
                     <TableCell colSpan={8} className="h-24 text-center">
-                        No drivers found.
+                        {isClient ? 'No drivers found.' : 'Loading...'}
                     </TableCell>
                 </TableRow>
             )}
