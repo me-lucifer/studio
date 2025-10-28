@@ -44,7 +44,6 @@ export type FuelEntry = {
   total_cost: number;
   odo_km: number;
   odo_delta_km: number;
-  payment: 'card' | 'cash' | 'petrocard';
   flags: ('odo delta high' | 'fuel over max' | 'low ocr')[];
   status: 'Submitted' | 'Approved' | 'Rejected';
   ocr_confidence: number;

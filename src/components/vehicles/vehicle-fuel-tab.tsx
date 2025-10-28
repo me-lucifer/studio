@@ -196,8 +196,6 @@ export function VehicleFuelTab({ vehicle }: VehicleFuelTabProps) {
               <TableHead>Date</TableHead>
               <TableHead>Station</TableHead>
               <TableHead>Liters</TableHead>
-              <TableHead>Price/L</TableHead>
-              <TableHead>Total Cost</TableHead>
               <TableHead>Odo (km)</TableHead>
               <TableHead>Δ km</TableHead>
               <TableHead>Flags</TableHead>
@@ -212,8 +210,6 @@ export function VehicleFuelTab({ vehicle }: VehicleFuelTabProps) {
                   <TableCell>{format(parseISO(entry.ts), 'PP')}</TableCell>
                   <TableCell>{entry.station}</TableCell>
                   <TableCell>{entry.fuel_l.toFixed(2)}</TableCell>
-                  <TableCell>{entry.price_per_l.toFixed(3)}</TableCell>
-                  <TableCell>{entry.total_cost.toFixed(2)}</TableCell>
                   <TableCell>{entry.odo_km.toLocaleString()}</TableCell>
                   <TableCell>{entry.odo_delta_km.toLocaleString()}</TableCell>
                   <TableCell>
@@ -238,7 +234,7 @@ export function VehicleFuelTab({ vehicle }: VehicleFuelTabProps) {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={10} className="h-24 text-center">
+                <TableCell colSpan={8} className="h-24 text-center">
                   {isClient ? 'No fuel entries for this vehicle.' : 'Loading...'}
                 </TableCell>
               </TableRow>
@@ -262,11 +258,11 @@ export function VehicleFuelTab({ vehicle }: VehicleFuelTabProps) {
             <div className="flex-1 overflow-y-auto -mx-6 px-6 py-4 space-y-6">
                 <div className="flex items-center justify-between p-4 rounded-lg bg-muted/50">
                     <div className="flex flex-col">
-                        <span className="text-sm text-muted-foreground">Total Cost</span>
-                        <span className="text-2xl font-bold text-primary">{selectedEntry.total_cost.toFixed(2)} OMR</span>
+                        <span className="text-sm text-muted-foreground">Fuel</span>
+                        <span className="text-2xl font-bold text-primary">{selectedEntry.fuel_l.toFixed(2)} L</span>
                     </div>
                     <div className="text-right">
-                        <span className="text-sm text-muted-foreground">{selectedEntry.fuel_l.toFixed(2)} L @ {selectedEntry.price_per_l.toFixed(3)} OMR/L</span>
+                        <span className="text-sm text-muted-foreground">@ {selectedEntry.price_per_l.toFixed(3)} OMR/L</span>
                         <p className="text-sm">{selectedEntry.station}</p>
                     </div>
                 </div>

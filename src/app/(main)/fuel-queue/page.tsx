@@ -27,8 +27,6 @@ export default function FuelQueuePage() {
             'Driver Name': driver?.name,
             'Station': entry.station,
             'Fuel (L)': entry.fuel_l.toFixed(2),
-            'Price/L (OMR)': entry.price_per_l.toFixed(3),
-            'Total Cost (OMR)': entry.total_cost.toFixed(2),
             'Odometer (km)': entry.odo_km,
             'Delta (km)': entry.odo_delta_km,
             'Status': entry.status,

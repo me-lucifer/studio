@@ -322,11 +322,11 @@ export default function DriverDetailPage() {
             <div className="flex-1 overflow-y-auto -mx-6 px-6 py-4 space-y-6">
                 <div className="flex items-center justify-between p-4 rounded-lg bg-muted/50">
                     <div className="flex flex-col">
-                        <span className="text-sm text-muted-foreground">Total Cost</span>
-                        <span className="text-2xl font-bold text-primary">{selectedFuelEntry.total_cost.toFixed(2)} OMR</span>
+                        <span className="text-sm text-muted-foreground">Fuel</span>
+                        <span className="text-2xl font-bold text-primary">{selectedFuelEntry.fuel_l.toFixed(2)} L</span>
                     </div>
                     <div className="text-right">
-                        <span className="text-sm text-muted-foreground">{selectedFuelEntry.fuel_l.toFixed(2)} L @ {selectedFuelEntry.price_per_l.toFixed(3)} OMR/L</span>
+                        <span className="text-sm text-muted-foreground">@ {selectedFuelEntry.price_per_l.toFixed(3)} OMR/L</span>
                         <p className="text-sm">{selectedFuelEntry.station}</p>
                     </div>
                 </div>

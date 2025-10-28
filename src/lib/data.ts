@@ -103,7 +103,6 @@ for (let i = 9; i >= 0; i--) {
             total_cost,
             odo_km,
             odo_delta_km,
-            payment: ['card', 'cash', 'petrocard'][Math.floor(Math.random() * 3)] as 'card' | 'cash' | 'petrocard',
             flags,
             status: flags.length > 0 ? 'Submitted' : ['Approved', 'Submitted', 'Rejected'][Math.floor(Math.random() * 3)] as 'Submitted' | 'Approved' | 'Rejected',
             ocr_confidence,

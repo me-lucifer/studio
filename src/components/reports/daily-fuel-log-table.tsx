@@ -30,10 +30,9 @@ export function DailyFuelLogTable({ entries }: DailyFuelLogTableProps) {
     const totals = useMemo(() => {
         return entries.reduce((acc, entry) => {
             acc.quantity += entry.fuel_l;
-            acc.totalCost += entry.total_cost;
             acc.deltaOdometer += entry.odo_delta_km;
             return acc;
-        }, { quantity: 0, totalCost: 0, deltaOdometer: 0 });
+        }, { quantity: 0, deltaOdometer: 0 });
     }, [entries]);
 
   return (
@@ -47,8 +46,6 @@ export function DailyFuelLogTable({ entries }: DailyFuelLogTableProps) {
               <TableHead>Odometer</TableHead>
               <TableHead>Delta Odometer</TableHead>
               <TableHead>Quantity (L)</TableHead>
-              <TableHead>Unit Cost</TableHead>
-              <TableHead>Total Cost</TableHead>
               <TableHead>Station</TableHead>
             </TableRow>
           </TableHeader>
@@ -60,13 +57,11 @@ export function DailyFuelLogTable({ entries }: DailyFuelLogTableProps) {
                 <TableCell>{entry.odo_km.toLocaleString()}</TableCell>
                 <TableCell>{entry.odo_delta_km.toLocaleString()}</TableCell>
                 <TableCell>{entry.fuel_l.toFixed(2)}</TableCell>
-                <TableCell>{entry.price_per_l.toFixed(3)}</TableCell>
-                <TableCell>{entry.total_cost.toFixed(2)}</TableCell>
                 <TableCell>{entry.station}</TableCell>
               </TableRow>
             )) : (
                 <TableRow>
-                    <TableCell colSpan={8} className="h-24 text-center">
+                    <TableCell colSpan={6} className="h-24 text-center">
                         {isClient ? 'No results found.' : 'Loading...'}
                     </TableCell>
                 </TableRow>
@@ -78,8 +73,6 @@ export function DailyFuelLogTable({ entries }: DailyFuelLogTableProps) {
                     <TableCell colSpan={3}><strong>Totals</strong></TableCell>
                     <TableCell><strong>{totals.deltaOdometer.toLocaleString()} km</strong></TableCell>
                     <TableCell><strong>{totals.quantity.toFixed(2)} L</strong></TableCell>
-                    <TableCell></TableCell>
-                    <TableCell><strong>{totals.totalCost.toFixed(2)} OMR</strong></TableCell>
                     <TableCell></TableCell>
                 </TableRow>
             </TableFooter>
