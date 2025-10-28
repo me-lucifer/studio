@@ -117,7 +117,15 @@ fuelEntries.sort((a, b) => parseISO(b.ts).getTime() - parseISO(a.ts).getTime());
 export { fuelEntries };
 
 export function getVehicleById(id: string) {
-    return vehicles.find(v => v.id === id);
+    const vehicle = vehicles.find(v => v.id === id);
+    if (vehicle) return vehicle;
+
+    // A fallback for when a driver is assigned to a vehicle not in the main list
+    const driver = drivers.find(d => d.id === id);
+    if (driver) {
+        return vehicles.find(v => v.driver_id === driver.id);
+    }
+    return undefined;
 }
 
 export function getDriverById(id: string) {
@@ -133,3 +141,5 @@ export const anomalyDetectionData = {
     "V001": { "fuel_consumption_l_100km": [8.5, 8.6, 8.4, 8.7, 14.2], "mileage_km": [120, 130, 125, 128, 110] },
     "V010": { "fuel_consumption_l_100km": [9.1, 9.0, 9.2, 9.3, 9.1], "mileage_km": [150, 145, 155, 160, 152] },
 };
+
+    
