@@ -79,8 +79,6 @@ export default function MaintenancePage() {
             'Status': ticket.status,
             'Due Date': ticket.due_date,
             'Vendor': ticket.vendor,
-            'Est. Cost (OMR)': ticket.est_cost.toFixed(2),
-            'Actual Cost (OMR)': ticket.actual_cost?.toFixed(2) || 'N/A',
         }
     });
     exportToCsv(dataToExport, 'maintenance_tickets');

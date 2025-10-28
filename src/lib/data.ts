@@ -42,8 +42,8 @@ export let maintenanceTickets: MaintenanceTicket[] = [
     { id: 'M003', vehicle_id: 'V030', type: 'Repair', priority: 'High', due_date: '2025-10-29', status: 'Scheduled', vendor: 'Heavy Duty Repairs', est_cost: 2500, notes: 'Transmission failure reported.' },
     { id: 'M004', vehicle_id: 'V020', type: 'Inspection', priority: 'Low', due_date: '2025-10-31', status: 'Scheduled', vendor: 'Quick Check', est_cost: 150, notes: 'Annual safety inspection.' },
     { id: 'M005', vehicle_id: 'V010', type: 'Service', priority: 'Medium', due_date: '2025-11-07', status: 'Scheduled', vendor: 'Fleet Maintenance Inc.', est_cost: 250, notes: 'Oil change and filter replacement.' },
-    { id: 'M006', vehicle_id: 'V090', type: 'Repair', priority: 'Low', due_date: format(subDays(new Date(), 5), 'yyyy-MM-dd'), status: 'Completed', vendor: 'Body Shop Experts', est_cost: 500, notes: 'Minor body damage repair.', actual_cost: 475 },
-    { id: 'M007', vehicle_id: 'V001', type: 'Repair', priority: 'Low', due_date: format(subDays(new Date(), 8), 'yyyy-MM-dd'), status: 'Completed', vendor: 'Windshield Repair Pro', est_cost: 100, notes: 'Fixed chip in windshield.', actual_cost: 100 },
+    { id: 'M006', vehicle_id: 'V090', type: 'Repair', priority: 'Low', due_date: format(subDays(new Date(), 5), 'yyyy-MM-dd'), status: 'Completed', vendor: 'Body Shop Experts', est_cost: 500, notes: 'Minor body damage repair.'},
+    { id: 'M007', vehicle_id: 'V001', type: 'Repair', priority: 'Low', due_date: format(subDays(new Date(), 8), 'yyyy-MM-dd'), status: 'Completed', vendor: 'Windshield Repair Pro', est_cost: 100, notes: 'Fixed chip in windshield.' },
     { id: 'M008', vehicle_id: 'V010', type: 'Inspection', priority: 'Low', due_date: format(addDays(new Date(), 20), 'yyyy-MM-dd'), status: 'Scheduled', vendor: 'Crane Specialists', est_cost: 1000, notes: 'Hydraulic system certification.'},
     { id: 'M009', vehicle_id: 'V020', type: 'Repair', priority: 'Medium', due_date: format(addDays(new Date(), 4), 'yyyy-MM-dd'), status: 'Scheduled', vendor: 'Tire World', est_cost: 600, notes: 'Four new tires mounted and balanced.'},
     { id: 'M010', vehicle_id: 'V090', type: 'Repair', priority: 'Medium', due_date: format(addDays(new Date(), 1), 'yyyy-MM-dd'), status: 'Deferred', vendor: 'City Garage', est_cost: 300, notes: 'A/C compressor replacement deferred to next service.' },
@@ -70,8 +70,6 @@ for (let i = 9; i >= 0; i--) {
         const station = stations[Math.floor(Math.random() * stations.length)];
         
         const fuel_l = Math.floor(Math.random() * 45) + 10; // 10 to 55 liters
-        const price_per_l = 2.3 + Math.random() * 0.2; // 2.3 to 2.5
-        const total_cost = fuel_l * price_per_l;
         const odo_delta_km = Math.floor(Math.random() * 200) + 50; // 50 to 250 km
         const odo_km = lastOdo[vehicle.id] + odo_delta_km;
         lastOdo[vehicle.id] = odo_km;
@@ -99,8 +97,6 @@ for (let i = 9; i >= 0; i--) {
             driver_id: driver!.id,
             station: station.name,
             fuel_l,
-            price_per_l,
-            total_cost,
             odo_km,
             odo_delta_km,
             flags,

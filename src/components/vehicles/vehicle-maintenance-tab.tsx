@@ -41,6 +41,7 @@ import { maintenanceTickets } from '@/lib/data';
 import { MoreHorizontal, PlusCircle, ExternalLink } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import Link from 'next/link';
+import { Skeleton } from '../ui/skeleton';
 
 interface VehicleMaintenanceTabProps {
   vehicle: Vehicle;
@@ -60,6 +61,22 @@ const priorityVariant = {
     High: 'destructive',
   } as const;
   
+function TableSkeleton() {
+    return (
+        [...Array(3)].map((_, i) => (
+            <TableRow key={i}>
+                <TableCell><Skeleton className="h-4 w-12" /></TableCell>
+                <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                <TableCell><Skeleton className="h-4 w-28" /></TableCell>
+                <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
+                <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
+                <TableCell><Skeleton className="h-8 w-8" /></TableCell>
+            </TableRow>
+        ))
+    )
+}
 
 export function VehicleMaintenanceTab({ vehicle, onScheduleMaintenance }: VehicleMaintenanceTabProps) {
   const [isClient, setIsClient] = React.useState(false);
@@ -115,49 +132,50 @@ export function VehicleMaintenanceTab({ vehicle, onScheduleMaintenance }: Vehicl
               <TableHead>Type</TableHead>
               <TableHead>Due Date</TableHead>
               <TableHead>Vendor</TableHead>
-              <TableHead>Est. Cost</TableHead>
               <TableHead>Priority</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {isClient && filteredTickets.length > 0 ? (
-              filteredTickets.map((ticket) => (
-                <TableRow key={ticket.id}>
-                  <TableCell className='font-medium'>{ticket.id}</TableCell>
-                  <TableCell>{ticket.type}</TableCell>
-                  <TableCell>{format(parseISO(ticket.due_date), 'PP')}</TableCell>
-                  <TableCell>{ticket.vendor}</TableCell>
-                  <TableCell>{ticket.est_cost.toFixed(2)} OMR</TableCell>
-                  <TableCell><Badge variant={priorityVariant[ticket.priority]}>{ticket.priority}</Badge></TableCell>
-                  <TableCell><Badge variant={statusVariant[ticket.status]}>{ticket.status}</Badge></TableCell>
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem asChild>
-                            <Link href={`/maintenance/${ticket.id}`}>
-                                <ExternalLink className="mr-2 h-4 w-4"/>
-                                Open Ticket
-                            </Link>
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+            {!isClient ? <TableSkeleton /> : (
+              filteredTickets.length > 0 ? (
+                filteredTickets.map((ticket) => (
+                  <TableRow key={ticket.id}>
+                    <TableCell className='font-medium'>{ticket.id}</TableCell>
+                    <TableCell>{ticket.type}</TableCell>
+                    <TableCell>{format(parseISO(ticket.due_date), 'PP')}</TableCell>
+                    <TableCell>{ticket.vendor}</TableCell>
+                    <TableCell><Badge variant={priorityVariant[ticket.priority]}>{ticket.priority}</Badge></TableCell>
+                    <TableCell><Badge variant={statusVariant[ticket.status]}>{ticket.status}</Badge></TableCell>
+                    <TableCell className="text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                          <DropdownMenuItem asChild>
+                              <Link href={`/maintenance/${ticket.id}`}>
+                                  <ExternalLink className="mr-2 h-4 w-4"/>
+                                  Open Ticket
+                              </Link>
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={7} className="h-24 text-center">
+                    No maintenance tickets for this vehicle.
+                    <Button variant="link" onClick={onScheduleMaintenance}>Create one now</Button>
                   </TableCell>
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={8} className="h-24 text-center">
-                  {isClient ? 'No maintenance tickets found.' : 'Loading...'}
-                </TableCell>
-              </TableRow>
+              )
             )}
           </TableBody>
         </Table>

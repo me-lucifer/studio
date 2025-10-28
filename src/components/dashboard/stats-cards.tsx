@@ -67,10 +67,6 @@ export function StatsCards({ dateRange }: StatsCardsProps) {
     return filteredData.fuelToday.reduce((sum, entry) => sum + entry.fuel_l, 0);
   }, [filteredData.fuelToday]);
 
-  const costTodayOMR = useMemo(() => {
-    return filteredData.fuelToday.reduce((sum, entry) => sum + entry.total_cost, 0);
-  }, [filteredData.fuelToday]);
-  
   const odoDeltaToday = useMemo(() => {
     return filteredData.fuelToday.reduce((sum, entry) => sum + entry.odo_delta_km, 0);
   }, [filteredData.fuelToday]);
@@ -108,13 +104,6 @@ export function StatsCards({ dateRange }: StatsCardsProps) {
       tooltip: 'Total liters of fuel dispensed for the selected period.',
     },
     {
-      title: 'Cost Today',
-      value: `${costTodayOMR.toFixed(2)} OMR`,
-      icon: Banknote,
-      color: 'text-purple-500',
-      tooltip: 'Total cost of fuel for the selected period.',
-    },
-    {
       title: 'Odo Δ Today',
       value: `${odoDeltaToday.toLocaleString()} km`,
       icon: Gauge,
@@ -125,14 +114,14 @@ export function StatsCards({ dateRange }: StatsCardsProps) {
 
   if (!isClient) {
     return (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            {[...Array(6)].map((_, i) => <StatCardSkeleton key={i} />)}
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            {[...Array(5)].map((_, i) => <StatCardSkeleton key={i} />)}
         </div>
     );
   }
   
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       {stats.map((stat) => (
         <Card key={stat.title}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

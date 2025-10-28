@@ -40,8 +40,6 @@ export type FuelEntry = {
   driver_id: string;
   station: string;
   fuel_l: number;
-  price_per_l: number;
-  total_cost: number;
   odo_km: number;
   odo_delta_km: number;
   flags: ('odo delta high' | 'fuel over max' | 'low ocr')[];

@@ -57,6 +57,7 @@ import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Skeleton } from '../ui/skeleton';
 
 interface OdometerTableProps {
   fuelEntries: FuelEntry[];
@@ -75,6 +76,24 @@ const flagTooltips: { [key: string]: string } = {
   'fuel over max': 'Dispensed liters exceed the configured tank capacity.',
   'odo delta high': 'Unusual distance since last fill (> configured threshold).',
 };
+
+function TableSkeleton() {
+  return (
+    [...Array(5)].map((_, i) => (
+      <TableRow key={i}>
+        <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+        <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+        <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+        <TableCell><Skeleton className="h-4 w-16" /></TableCell>
+        <TableCell><Skeleton className="h-6 w-16 rounded-full" /></TableCell>
+        <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
+        <TableCell><Skeleton className="h-4 w-8" /></TableCell>
+        <TableCell><Skeleton className="h-8 w-8" /></TableCell>
+      </TableRow>
+    ))
+  )
+}
 
 export function OdometerTable({
   fuelEntries: initialFuelEntries,
@@ -145,69 +164,71 @@ export function OdometerTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {isClient && fuelEntries.length > 0 ? fuelEntries.map((entry) => {
-              const vehicle = getVehicle(entry.vehicle_id);
-              const driver = getDriver(entry.driver_id);
-              return (
-                <TableRow key={entry.id}>
-                  <TableCell>{format(new Date(entry.ts), 'PPpp')}</TableCell>
-                  <TableCell>{vehicle?.plate || entry.vehicle_id}</TableCell>
-                  <TableCell>{driver?.name || entry.driver_id}</TableCell>
-                  <TableCell>{entry.odo_km.toLocaleString()}</TableCell>
-                  <TableCell>{entry.odo_delta_km.toLocaleString()}</TableCell>
-                  <TableCell>
-                    <Badge variant={getOcrBadgeVariant(entry.ocr_confidence)}>
-                        {entry.ocr_confidence.toFixed(0)}%
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={statusVariant[entry.status]}>
-                      {entry.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex gap-1">
-                      {entry.flags.map((flag, i) => (
-                        <Tooltip key={i}>
-                            <TooltipTrigger>
-                                <AlertTriangle className="h-4 w-4 text-destructive" />
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>{flagTooltips[flag]}</p>
-                            </TooltipContent>
-                        </Tooltip>
-                      ))}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          aria-haspopup="true"
-                          size="icon"
-                          variant="ghost"
-                        >
-                          <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">Toggle menu</span>
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem onSelect={() => handleViewClick(entry)}>
-                          <Eye className="mr-2 h-4 w-4" />
-                          View
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+            {!isClient ? <TableSkeleton /> : (
+              fuelEntries.length > 0 ? fuelEntries.map((entry) => {
+                const vehicle = getVehicle(entry.vehicle_id);
+                const driver = getDriver(entry.driver_id);
+                return (
+                  <TableRow key={entry.id}>
+                    <TableCell>{format(new Date(entry.ts), 'PPpp')}</TableCell>
+                    <TableCell>{vehicle?.plate || entry.vehicle_id}</TableCell>
+                    <TableCell>{driver?.name || entry.driver_id}</TableCell>
+                    <TableCell>{entry.odo_km.toLocaleString()}</TableCell>
+                    <TableCell>{entry.odo_delta_km.toLocaleString()}</TableCell>
+                    <TableCell>
+                      <Badge variant={getOcrBadgeVariant(entry.ocr_confidence)}>
+                          {entry.ocr_confidence.toFixed(0)}%
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={statusVariant[entry.status]}>
+                        {entry.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex gap-1">
+                        {entry.flags.map((flag, i) => (
+                          <Tooltip key={i}>
+                              <TooltipTrigger>
+                                  <AlertTriangle className="h-4 w-4 text-destructive" />
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                  <p>{flagTooltips[flag]}</p>
+                              </TooltipContent>
+                          </Tooltip>
+                        ))}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            aria-haspopup="true"
+                            size="icon"
+                            variant="ghost"
+                          >
+                            <MoreHorizontal className="h-4 w-4" />
+                            <span className="sr-only">Toggle menu</span>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                          <DropdownMenuItem onSelect={() => handleViewClick(entry)}>
+                            <Eye className="mr-2 h-4 w-4" />
+                            View
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                );
+              }) : (
+                <TableRow>
+                  <TableCell colSpan={9} className="h-24 text-center">
+                    No odometer entries found for the selected filters.
                   </TableCell>
                 </TableRow>
-              );
-            }) : (
-              <TableRow>
-                <TableCell colSpan={9} className="h-24 text-center">
-                  {isClient ? 'No odometer entries found.' : 'Loading...'}
-                </TableCell>
-              </TableRow>
+              )
             )}
           </TableBody>
         </Table>

@@ -172,6 +172,13 @@ export default function VehiclesPage() {
           isOpen={isWorkOrderDialogOpen}
           setIsOpen={setIsWorkOrderDialogOpen}
           vehicle={selectedVehicle}
+          onTicketCreate={(newTicket) => {
+            // This is a mock implementation. In a real app, you'd likely refetch or update a global state.
+            toast({
+              title: 'Work Order Scheduled',
+              description: `A ${newTicket.type.toLowerCase()} has been scheduled for vehicle ${newTicket.vehicle_id}.`
+            });
+          }}
         />
       )}
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
