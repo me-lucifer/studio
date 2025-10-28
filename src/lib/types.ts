@@ -59,6 +59,7 @@ export type MaintenanceTicket = {
   vendor: string;
   est_cost: number;
   notes: string;
+  actual_cost?: number;
 };
 
 // Deprecated types - will be removed later
