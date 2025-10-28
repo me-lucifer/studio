@@ -1,18 +1,29 @@
+
 'use client';
 
 import { PageHeader } from '@/components/shared/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Globe, LogOut } from 'lucide-react';
+import { useAuth, useUser } from '@/firebase';
+import { signOut } from 'firebase/auth';
+import { redirect } from 'next/navigation';
 
 export default function ProfilePage() {
-  const userAvatar = PlaceHolderImages.find(img => img.id === 'user-avatar');
+  const { user } = useUser();
+  const auth = useAuth();
+
+  const handleLogout = async () => {
+    if (auth) {
+      await signOut(auth);
+      redirect('/login');
+    }
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -31,14 +42,14 @@ export default function ProfilePage() {
             <CardContent className="space-y-6">
               <div className="flex flex-col items-center space-y-4">
                 <Avatar className="h-24 w-24">
-                  {userAvatar && <AvatarImage src={userAvatar.imageUrl} alt="User Avatar" />}
-                  <AvatarFallback>FM</AvatarFallback>
+                  {user?.photoURL && <AvatarImage src={user.photoURL} alt="User Avatar" />}
+                  <AvatarFallback>{user?.displayName?.charAt(0) || 'U'}</AvatarFallback>
                 </Avatar>
                 <div className="text-center">
-                  <h3 className="text-xl font-bold">Fleet Manager</h3>
-                  <p className="text-muted-foreground">fleet.manager@sas.com</p>
+                  <h3 className="text-xl font-bold">{user?.displayName || 'Fleet Manager'}</h3>
+                  <p className="text-muted-foreground">{user?.email || 'fleet.manager@sas.com'}</p>
                 </div>
-                <Button variant="outline" size="sm">Change Avatar</Button>
+                <Button variant="outline" size="sm" disabled>Change Avatar</Button>
               </div>
 
               <Separator />
@@ -46,11 +57,11 @@ export default function ProfilePage() {
               <div className="space-y-4 text-sm">
                 <div className="space-y-1">
                     <Label htmlFor="name">Name</Label>
-                    <Input id="name" defaultValue="Fleet Manager" />
+                    <Input id="name" defaultValue={user?.displayName || ''} />
                 </div>
                 <div className="space-y-1">
                     <Label htmlFor="email">Email</Label>
-                    <Input id="email" type="email" defaultValue="fleet.manager@sas.com" />
+                    <Input id="email" type="email" defaultValue={user?.email || ''} readOnly />
                 </div>
                 <div className="space-y-1">
                     <Label>Fleet Scope</Label>
@@ -88,7 +99,7 @@ export default function ProfilePage() {
                 <div className="space-y-2">
                     <Label>Password</Label>
                     <CardDescription>For security, you may change your password at any time.</CardDescription>
-                    <Button variant="outline">Change Password</Button>
+                    <Button variant="outline" disabled>Change Password</Button>
                 </div>
             </CardContent>
           </Card>
@@ -99,7 +110,7 @@ export default function ProfilePage() {
                 <CardDescription>End your current session.</CardDescription>
             </CardHeader>
             <CardContent>
-                <Button variant="destructive" className="w-full sm:w-auto">
+                <Button variant="destructive" className="w-full sm:w-auto" onClick={handleLogout}>
                     <LogOut className="mr-2"/>
                     Logout
                 </Button>
