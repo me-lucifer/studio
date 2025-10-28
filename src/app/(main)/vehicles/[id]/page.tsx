@@ -1,13 +1,23 @@
+
 'use client';
 
 import { useParams } from 'next/navigation';
+import Link from 'next/link';
 import { getVehicleById, getDriverById, fleets } from '@/lib/data';
 import { VehicleDetailHeader } from '@/components/vehicles/vehicle-detail-header';
 import { VehicleDetailTabs } from '@/components/vehicles/vehicle-detail-tabs';
 import { CreateWorkOrderDialog } from '@/components/maintenance/create-work-order-dialog';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Pencil } from 'lucide-react';
+import { Pencil, ChevronLeft, Home } from 'lucide-react';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
 
 export default function VehicleDetailPage() {
   const params = useParams();
@@ -23,7 +33,35 @@ export default function VehicleDetailPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
+       <div className="flex items-center gap-4">
+        <Button variant="outline" size="icon" asChild>
+            <Link href="/vehicles">
+                <ChevronLeft />
+                <span className="sr-only">Back to vehicles</span>
+            </Link>
+        </Button>
+        <Breadcrumb>
+            <BreadcrumbList>
+                <BreadcrumbItem>
+                    <BreadcrumbLink asChild>
+                        <Link href="/dashboard"><Home className="h-4 w-4"/></Link>
+                    </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                    <BreadcrumbLink asChild>
+                        <Link href="/vehicles">Vehicles</Link>
+                    </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                    <BreadcrumbPage>{vehicle.plate}</BreadcrumbPage>
+                </BreadcrumbItem>
+            </BreadcrumbList>
+        </Breadcrumb>
+      </div>
+
       <VehicleDetailHeader vehicle={vehicle} driver={driver} fleet={fleet}>
         <div className="flex items-center gap-4">
             <div className="text-right">

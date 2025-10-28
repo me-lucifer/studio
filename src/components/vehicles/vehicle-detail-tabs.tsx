@@ -1,8 +1,10 @@
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Vehicle } from '@/lib/types';
 import { Button } from '../ui/button';
 import { PlusCircle } from 'lucide-react';
+import { VehicleOverviewTab } from './vehicle-overview-tab';
 
 interface VehicleDetailTabsProps {
     vehicle: Vehicle;
@@ -20,15 +22,7 @@ export function VehicleDetailTabs({ vehicle, onScheduleMaintenance }: VehicleDet
         <TabsTrigger value="documents">Documents</TabsTrigger>
       </TabsList>
       <TabsContent value="overview">
-        <Card>
-          <CardHeader>
-            <CardTitle>Overview</CardTitle>
-            <CardDescription>High-level summary and recent activity for {vehicle.plate}.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p>Overview content coming soon...</p>
-          </CardContent>
-        </Card>
+        <VehicleOverviewTab vehicle={vehicle} />
       </TabsContent>
       <TabsContent value="fuel">
         <Card>
