@@ -47,6 +47,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Textarea } from '@/components/ui/textarea';
 import { Gauge, Fuel, ShoppingCart, StickyNote, Paperclip, CheckCircle, XCircle } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 
 const driverStatusVariant = {
@@ -70,6 +71,12 @@ const ocrBadgeVariant = (confidence: number) => {
     if (confidence > 95) return 'success';
     if (confidence > 85) return 'warning';
     return 'destructive';
+};
+
+const flagTooltips: { [key: string]: string } = {
+    'low ocr': 'OCR confidence under threshold on latest odometer photo.',
+    'fuel over max': 'Dispensed liters exceed the configured tank capacity.',
+    'odo delta high': 'Unusual distance since last fill (> configured threshold).',
 };
 
 export default function DriverDetailPage() {
@@ -232,7 +239,16 @@ export default function DriverDetailPage() {
                                     <TableCell className="flex gap-1">
                                         {entry.flags.map((flag, i) => {
                                             const Icon = flagIcons[flag] || AlertTriangle;
-                                            return <Icon key={i} className="h-4 w-4 text-destructive" title={flag} />;
+                                            return (
+                                                <Tooltip key={i}>
+                                                    <TooltipTrigger>
+                                                        <Icon className="h-4 w-4 text-destructive" />
+                                                    </TooltipTrigger>
+                                                    <TooltipContent>
+                                                        <p>{flagTooltips[flag as keyof typeof flagTooltips]}</p>
+                                                    </TooltipContent>
+                                                </Tooltip>
+                                            );
                                         })}
                                     </TableCell>
                                     <TableCell className="text-right">
@@ -322,9 +338,9 @@ export default function DriverDetailPage() {
                         <h3 className="text-lg font-semibold text-destructive">Flags Detected</h3>
                     </CardHeader>
                     <CardContent>
-                      <ul className="space-y-1 list-disc list-inside text-destructive">
+                      <ul className="space-y-1 list-disc list-inside text-destructive text-sm">
                           {selectedFuelEntry.flags.map((flag, index) => (
-                              <li key={index} className="capitalize">{flag}</li>
+                              <li key={index}><strong className="capitalize">{flag}:</strong> {flagTooltips[flag as keyof typeof flagTooltips]}</li>
                           ))}
                       </ul>
                     </CardContent>
@@ -423,5 +439,3 @@ export default function DriverDetailPage() {
     </>
   );
 }
-
-    
