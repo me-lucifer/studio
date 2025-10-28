@@ -4,11 +4,10 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Vehicle } from '@/lib/types';
-import { Button } from '../ui/button';
-import { PlusCircle } from 'lucide-react';
 import { VehicleOverviewTab } from './vehicle-overview-tab';
 import { VehicleFuelTab } from './vehicle-fuel-tab';
 import { VehicleOdometerTab } from './vehicle-odometer-tab';
+import { VehicleMaintenanceTab } from './vehicle-maintenance-tab';
 
 interface VehicleDetailTabsProps {
     vehicle: Vehicle;
@@ -35,21 +34,7 @@ export function VehicleDetailTabs({ vehicle, onScheduleMaintenance }: VehicleDet
         <VehicleOdometerTab vehicle={vehicle} />
       </TabsContent>
       <TabsContent value="maintenance">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-                <CardTitle>Maintenance History</CardTitle>
-                <CardDescription>All maintenance tickets and work orders for {vehicle.plate}.</CardDescription>
-            </div>
-            <Button onClick={onScheduleMaintenance}>
-                <PlusCircle className="mr-2" />
-                Create Work Order
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <p>Maintenance history content coming soon...</p>
-          </CardContent>
-        </Card>
+        <VehicleMaintenanceTab vehicle={vehicle} onScheduleMaintenance={onScheduleMaintenance} />
       </TabsContent>
       <TabsContent value="documents">
         <Card>
