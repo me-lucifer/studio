@@ -7,8 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Download, PlusCircle } from 'lucide-react';
 import { vehicles, drivers, fleets } from '@/lib/data';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { VehicleStatus } from '@/lib/types';
+import { Vehicle, VehicleStatus } from '@/lib/types';
 import Link from 'next/link';
+import { CreateWorkOrderDialog } from '@/components/maintenance/create-work-order-dialog';
 
 const vehicleTypes = [...new Set(vehicles.map((v) => v.type))];
 const vehicleStatuses: VehicleStatus[] = ['Active', 'Maintenance', 'Down'];
@@ -17,6 +18,13 @@ export default function VehiclesPage() {
   const [fleetFilter, setFleetFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
+  const [isWorkOrderDialogOpen, setIsWorkOrderDialogOpen] = useState(false);
+  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
+
+  const handleScheduleMaintenance = (vehicle: Vehicle) => {
+    setSelectedVehicle(vehicle);
+    setIsWorkOrderDialogOpen(true);
+  };
 
   const filteredVehicles = vehicles.filter((vehicle) => {
     return (
@@ -27,70 +35,83 @@ export default function VehiclesPage() {
   });
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Vehicle Fleet"
-        description="Manage your fleet of vehicles."
-      >
-        <div className="flex items-center gap-2">
-          <Button variant="outline">
-            <Download className="mr-2" />
-            Export CSV
-          </Button>
-          <Button asChild>
-            <Link href="/vehicles/new">
-                <PlusCircle className="mr-2" />
-                Add Vehicle
-            </Link>
-          </Button>
+    <>
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          title="Vehicle Fleet"
+          description="Manage your fleet of vehicles."
+        >
+          <div className="flex items-center gap-2">
+            <Button variant="outline">
+              <Download className="mr-2" />
+              Export CSV
+            </Button>
+            <Button asChild>
+              <Link href="/vehicles/new">
+                  <PlusCircle className="mr-2" />
+                  Add Vehicle
+              </Link>
+            </Button>
+          </div>
+        </PageHeader>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Select value={fleetFilter} onValueChange={setFleetFilter}>
+            <SelectTrigger>
+              <SelectValue placeholder="Filter by Fleet..." />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Fleets</SelectItem>
+              {fleets.map((fleet) => (
+                <SelectItem key={fleet.id} value={fleet.name}>
+                  {fleet.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger>
+              <SelectValue placeholder="Filter by Status..." />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Statuses</SelectItem>
+              {vehicleStatuses.map((status) => (
+                <SelectItem key={status} value={status}>
+                  {status}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          
+          <Select value={typeFilter} onValueChange={setTypeFilter}>
+            <SelectTrigger>
+              <SelectValue placeholder="Filter by Type..." />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Types</SelectItem>
+              {vehicleTypes.map((type) => (
+                <SelectItem key={type} value={type}>
+                  {type}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
-      </PageHeader>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Select value={fleetFilter} onValueChange={setFleetFilter}>
-          <SelectTrigger>
-            <SelectValue placeholder="Filter by Fleet..." />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Fleets</SelectItem>
-            {fleets.map((fleet) => (
-              <SelectItem key={fleet.id} value={fleet.name}>
-                {fleet.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger>
-            <SelectValue placeholder="Filter by Status..." />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Statuses</SelectItem>
-            {vehicleStatuses.map((status) => (
-              <SelectItem key={status} value={status}>
-                {status}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        
-        <Select value={typeFilter} onValueChange={setTypeFilter}>
-          <SelectTrigger>
-            <SelectValue placeholder="Filter by Type..." />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Types</SelectItem>
-            {vehicleTypes.map((type) => (
-              <SelectItem key={type} value={type}>
-                {type}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <VehicleTable 
+          vehicles={filteredVehicles} 
+          drivers={drivers} 
+          onScheduleMaintenance={handleScheduleMaintenance}
+        />
       </div>
-
-      <VehicleTable vehicles={filteredVehicles} drivers={drivers} />
-    </div>
+      {selectedVehicle && (
+        <CreateWorkOrderDialog
+          isOpen={isWorkOrderDialogOpen}
+          setIsOpen={setIsWorkOrderDialogOpen}
+          vehicle={selectedVehicle}
+        />
+      )}
+    </>
   );
 }

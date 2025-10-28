@@ -28,6 +28,7 @@ import Link from 'next/link';
 interface VehicleTableProps {
   vehicles: Vehicle[];
   drivers: Driver[];
+  onScheduleMaintenance: (vehicle: Vehicle) => void;
 }
 
 const statusVariant = {
@@ -36,7 +37,7 @@ const statusVariant = {
   Down: 'destructive',
 } as const;
 
-export function VehicleTable({ vehicles, drivers }: VehicleTableProps) {
+export function VehicleTable({ vehicles, drivers, onScheduleMaintenance }: VehicleTableProps) {
   const getDriver = (driverId?: string) => drivers.find((d) => d.id === driverId);
 
   const getVehicleInfo = (vehicleId: string) => {
@@ -123,7 +124,9 @@ export function VehicleTable({ vehicles, drivers }: VehicleTableProps) {
                                 <Pencil className="mr-2 h-4 w-4" />View / Edit
                             </Link>
                         </DropdownMenuItem>
-                        <DropdownMenuItem><Wrench className="mr-2 h-4 w-4" />Schedule Maintenance</DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => onScheduleMaintenance(vehicle)}>
+                            <Wrench className="mr-2 h-4 w-4" />Schedule Maintenance
+                        </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         {vehicle.status === 'Down' ? (
                             <DropdownMenuItem><PlayCircle className="mr-2 h-4 w-4" />Return to Service</DropdownMenuItem>
