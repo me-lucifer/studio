@@ -9,6 +9,7 @@ export type Station = {
 };
 
 export type VehicleStatus = 'Active' | 'Maintenance' | 'Down';
+export type DriverStatus = 'Active' | 'On Leave';
 
 export type Vehicle = {
   id: string;
@@ -27,6 +28,7 @@ export type Driver = {
   contact: string;
   licenseNumber: string;
   avatar?: string;
+  status: DriverStatus;
 };
 
 export type FuelEntry = {

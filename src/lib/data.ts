@@ -19,16 +19,16 @@ export const stations: Station[] = [
 ];
 
 export const drivers: Driver[] = [
-  { id: 'D001', name: 'John Doe', contact: '555-0101', licenseNumber: 'B64S-987P-342L', avatar: 'driver1' },
-  { id: 'D002', name: 'Jane Smith', contact: '555-0102', licenseNumber: 'C75T-898Q-453M', avatar: 'driver2' },
-  { id: 'D003', name: 'Mike Johnson', contact: '555-0103', licenseNumber: 'D86U-765R-564N', avatar: 'driver3' },
-  { id: 'D004', name: 'Emily Davis', contact: '555-0104', licenseNumber: 'E97V-654S-675O', avatar: 'driver4' },
-  { id: 'D005', name: 'Chris Brown', contact: '555-0105', licenseNumber: 'F08W-543T-786P', avatar: 'driver5' },
-  { id: 'D006', name: 'Patricia Miller', contact: '555-0106', licenseNumber: 'G19X-432U-897Q' },
-  { id: 'D007', name: 'Robert Wilson', contact: '555-0107', licenseNumber: 'H20Y-321V-908R' },
-  { id: 'D008', name: 'Linda Moore', contact: '555-0108', licenseNumber: 'I31Z-210W-019S' },
-  { id: 'D009', name: 'David Taylor', contact: '555-0109', licenseNumber: 'J42A-109X-120T' },
-  { id: 'D010', name: 'Susan Anderson', contact: '555-0110', licenseNumber: 'K53B-098Y-231U' },
+  { id: 'D001', name: 'John Doe', contact: '555-0101', licenseNumber: 'B64S-987P-342L', avatar: 'driver1', status: 'Active' },
+  { id: 'D002', name: 'Jane Smith', contact: '555-0102', licenseNumber: 'C75T-898Q-453M', avatar: 'driver2', status: 'Active' },
+  { id: 'D003', name: 'Mike Johnson', contact: '555-0103', licenseNumber: 'D86U-765R-564N', avatar: 'driver3', status: 'On Leave' },
+  { id: 'D004', name: 'Emily Davis', contact: '555-0104', licenseNumber: 'E97V-654S-675O', avatar: 'driver4', status: 'Active' },
+  { id: 'D005', name: 'Chris Brown', contact: '555-0105', licenseNumber: 'F08W-543T-786P', avatar: 'driver5', status: 'Active' },
+  { id: 'D006', name: 'Patricia Miller', contact: '555-0106', licenseNumber: 'G19X-432U-897Q', status: 'Active' },
+  { id: 'D007', name: 'Robert Wilson', contact: '555-0107', licenseNumber: 'H20Y-321V-908R', status: 'On Leave' },
+  { id: 'D008', name: 'Linda Moore', contact: '555-0108', licenseNumber: 'I31Z-210W-019S', status: 'Active' },
+  { id: 'D009', name: 'David Taylor', contact: '555-0109', licenseNumber: 'J42A-109X-120T', status: 'Active' },
+  { id: 'D010', name: 'Susan Anderson', contact: '555-0110', licenseNumber: 'K53B-098Y-231U', status: 'Active' },
 ];
 
 export const vehicles: Vehicle[] = [
