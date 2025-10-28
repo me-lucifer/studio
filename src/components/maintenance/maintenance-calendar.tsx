@@ -13,6 +13,9 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { ScrollArea } from '../ui/scroll-area';
+import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
+
 
 interface MaintenanceCalendarProps {
   tickets: MaintenanceTicket[];
@@ -20,6 +23,15 @@ interface MaintenanceCalendarProps {
 
 export function MaintenanceCalendar({ tickets }: MaintenanceCalendarProps) {
   const [date, setDate] = useState<Date | undefined>(new Date());
+  const { toast } = useToast();
+
+  const handleEditTicketPlaceholder = () => {
+    toast({
+      title: 'Edit from Calendar',
+      description:
+        'To edit a ticket, please use the "Board" view.',
+    });
+  };
 
   const ticketsByDay = tickets.reduce((acc, ticket) => {
     const day = format(new Date(ticket.due_date), 'yyyy-MM-dd');
@@ -115,7 +127,11 @@ export function MaintenanceCalendar({ tickets }: MaintenanceCalendarProps) {
                 <div className="space-y-4">
                 {ticketsForSelectedDay.length > 0 ? (
                     ticketsForSelectedDay.map(
-                    (ticket) => <MaintenanceTicketCard key={ticket.id} ticket={ticket} />
+                      (ticket) => (
+                        <Link key={ticket.id} href={`/maintenance/${ticket.id}`} className="block">
+                           <MaintenanceTicketCard ticket={ticket} onEdit={handleEditTicketPlaceholder} />
+                        </Link>
+                      )
                     )
                 ) : (
                     <div className="text-center text-muted-foreground text-sm py-8 border-2 border-dashed border-muted-foreground/30 rounded-lg h-[200px] flex flex-col justify-center items-center">
