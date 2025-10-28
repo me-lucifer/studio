@@ -23,7 +23,7 @@ import { Button } from '@/components/ui/button';
 import { MoreHorizontal, Trash2, Pencil, Wrench, AlertTriangle, PlayCircle } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { type Vehicle, type Driver } from '@/lib/types';
+import { type Vehicle, type Driver, type VehicleStatus } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { fuelEntries, maintenanceTickets } from '@/lib/data';
 import { format, isAfter, parseISO } from 'date-fns';
@@ -33,6 +33,8 @@ interface VehicleTableProps {
   vehicles: Vehicle[];
   drivers: Driver[];
   onScheduleMaintenance: (vehicle: Vehicle) => void;
+  onToggleStatus: (vehicleId: string, newStatus: VehicleStatus) => void;
+  onDelete: (vehicle: Vehicle) => void;
 }
 
 const statusVariant = {
@@ -41,7 +43,7 @@ const statusVariant = {
   Down: 'destructive',
 } as const;
 
-export function VehicleTable({ vehicles, drivers, onScheduleMaintenance }: VehicleTableProps) {
+export function VehicleTable({ vehicles, drivers, onScheduleMaintenance, onToggleStatus, onDelete }: VehicleTableProps) {
   const [isClient, setIsClient] = React.useState(false);
 
   React.useEffect(() => {
@@ -139,11 +141,11 @@ export function VehicleTable({ vehicles, drivers, onScheduleMaintenance }: Vehic
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         {vehicle.status === 'Down' ? (
-                            <DropdownMenuItem><PlayCircle className="mr-2 h-4 w-4" />Return to Service</DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => onToggleStatus(vehicle.id, 'Active')}><PlayCircle className="mr-2 h-4 w-4" />Return to Service</DropdownMenuItem>
                         ) : (
-                            <DropdownMenuItem><AlertTriangle className="mr-2 h-4 w-4" />Set as Down</DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => onToggleStatus(vehicle.id, 'Down')}><AlertTriangle className="mr-2 h-4 w-4" />Set as Down</DropdownMenuItem>
                         )}
-                        <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10"><Trash2 className="mr-2 h-4 w-4" />Delete</DropdownMenuItem>
+                        <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10" onSelect={() => onDelete(vehicle)}><Trash2 className="mr-2 h-4 w-4" />Delete</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
