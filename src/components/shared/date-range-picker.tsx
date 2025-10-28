@@ -16,16 +16,20 @@ import {
 
 interface DateRangePickerProps extends React.HTMLAttributes<HTMLDivElement> {
   onDateChange?: (dateRange: DateRange | undefined) => void;
+  initialDateRange?: DateRange;
 }
 
 export function DateRangePicker({
   className,
-  onDateChange
+  onDateChange,
+  initialDateRange,
 }: DateRangePickerProps) {
-  const [date, setDate] = React.useState<DateRange | undefined>({
-    from: addDays(new Date(), -13),
-    to: new Date(),
-  });
+  const [date, setDate] = React.useState<DateRange | undefined>(
+    initialDateRange || {
+      from: addDays(new Date(), -13),
+      to: new Date(),
+    }
+  );
 
   React.useEffect(() => {
     if (onDateChange) {
