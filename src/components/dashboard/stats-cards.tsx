@@ -1,29 +1,29 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { dashboardStats } from '@/lib/data';
+import { vehicles, drivers, maintenanceTickets, fuelEntries } from '@/lib/data';
 import { Truck, Users, Wrench, Fuel } from 'lucide-react';
 
 const stats = [
   {
     title: 'Active Vehicles',
-    value: dashboardStats.activeVehicles,
+    value: vehicles.filter(v => v.status === 'Active').length,
     icon: Truck,
     color: 'text-blue-500',
   },
   {
     title: 'Drivers on Duty',
-    value: dashboardStats.driversOnDuty,
+    value: drivers.length,
     icon: Users,
     color: 'text-green-500',
   },
   {
     title: 'Upcoming Maintenance',
-    value: dashboardStats.upcomingMaintenance,
+    value: maintenanceTickets.filter(m => new Date(m.due_date) > new Date() && m.status === 'Scheduled').length,
     icon: Wrench,
     color: 'text-yellow-500',
   },
   {
     title: 'Low Fuel Alerts',
-    value: dashboardStats.lowFuelAlerts,
+    value: vehicles.filter(v => v.fuel_level_percent < 20).length,
     icon: Fuel,
     color: 'text-red-500',
   },

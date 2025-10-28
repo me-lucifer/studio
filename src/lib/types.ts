@@ -1,16 +1,22 @@
-export type Vehicle = {
+export type Fleet = {
   id: string;
   name: string;
-  model: string;
-  year: number;
-  vin: string;
-  registration: string;
-  driverId: string;
-  fuelLevel: number;
-  status: 'Active' | 'In-Shop' | 'Out of Service';
-  odometer: number;
-  lastServiceDate: string;
-  nextService: string; // Could be date or mileage
+};
+
+export type Station = {
+  id: string;
+  name: string;
+};
+
+export type Vehicle = {
+  id: string;
+  plate: string;
+  type: string; // Van, Truck, Crane, etc.
+  fleet: string; // North Fleet, South Fleet
+  status: 'Active' | 'Maintenance' | 'Down';
+  driver_id?: string;
+  fuel_level_percent: number;
+  odo_km: number;
 };
 
 export type Driver = {
@@ -18,9 +24,39 @@ export type Driver = {
   name: string;
   contact: string;
   licenseNumber: string;
-  avatar: string;
+  avatar?: string;
 };
 
+export type FuelEntry = {
+  id: string;
+  ts: string; // ISO timestamp
+  fleet: string;
+  vehicle_id: string;
+  driver_id: string;
+  station: string;
+  fuel_l: number;
+  price_per_l: number;
+  total_cost: number;
+  odo_km: number;
+  odo_delta_km: number;
+  payment: 'card' | 'cash' | 'petrocard';
+  flags: ('odo delta high' | 'fuel over max' | 'low ocr')[];
+  status: 'Submitted' | 'Approved' | 'Rejected';
+};
+
+export type MaintenanceTicket = {
+  id: string;
+  vehicle_id: string;
+  type: 'Service' | 'Repair' | 'Inspection';
+  priority: 'Low' | 'Medium' | 'High';
+  due_date: string; // YYYY-MM-DD
+  status: 'Scheduled' | 'In Progress' | 'Completed' | 'Deferred';
+  vendor: string;
+  est_cost: number;
+  notes: string;
+};
+
+// Deprecated types - will be removed later
 export type Maintenance = {
   id: string;
   vehicleId: string;

@@ -12,32 +12,42 @@ import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-  ChartLegend,
-  ChartLegendContent,
 } from '@/components/ui/chart';
-import { fuelConsumptionData } from '@/lib/data';
+import { FuelEntry } from '@/lib/types';
+import { useMemo } from 'react';
+import { format } from 'date-fns';
 
 const chartConfig = {
-  'Ford Transit': {
-    label: 'Ford Transit',
+  fuel: {
+    label: 'Fuel (L)',
     color: 'hsl(var(--chart-1))',
-  },
-  'M-B Sprinter': {
-    label: 'M-B Sprinter',
-    color: 'hsl(var(--chart-2))',
   },
 };
 
-export function FuelChart() {
+export function FuelChart({ data }: { data: FuelEntry[] }) {
+  const chartData = useMemo(() => {
+    const dailyFuel = data.reduce((acc, entry) => {
+      const date = format(new Date(entry.ts), 'yyyy-MM-dd');
+      if (!acc[date]) {
+        acc[date] = 0;
+      }
+      acc[date] += entry.fuel_l;
+      return acc;
+    }, {} as Record<string, number>);
+
+    return Object.entries(dailyFuel)
+      .map(([date, fuel]) => ({ date: format(new Date(date), 'MMM d'), fuel }))
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  }, [data]);
   return (
     <Card>
       <CardHeader>
         <CardTitle>Fuel Consumption</CardTitle>
-        <CardDescription>Last 7 Days (in Gallons)</CardDescription>
+        <CardDescription>Last 14 Days (in Liters)</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
-          <BarChart data={fuelConsumptionData}>
+          <BarChart data={chartData}>
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="date"
@@ -47,9 +57,7 @@ export function FuelChart() {
             />
             <YAxis />
             <ChartTooltip content={<ChartTooltipContent />} />
-            <ChartLegend content={<ChartLegendContent />} />
-            <Bar dataKey="Ford Transit" fill="var(--color-Ford Transit)" radius={4} />
-            <Bar dataKey="M-B Sprinter" fill="var(--color-M-B Sprinter)" radius={4} />
+            <Bar dataKey="fuel" fill="var(--color-fuel)" radius={4} />
           </BarChart>
         </ChartContainer>
       </CardContent>

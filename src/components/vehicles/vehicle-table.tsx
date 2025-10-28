@@ -30,12 +30,12 @@ interface VehicleTableProps {
 
 const statusVariant = {
   Active: 'default',
-  'In-Shop': 'secondary',
-  'Out of Service': 'destructive',
+  Maintenance: 'secondary',
+  Down: 'destructive',
 } as const;
 
 export function VehicleTable({ vehicles, drivers }: VehicleTableProps) {
-  const getDriver = (driverId: string) => drivers.find((d) => d.id === driverId);
+  const getDriver = (driverId?: string) => drivers.find((d) => d.id === driverId);
   
   return (
     <Card>
@@ -46,7 +46,7 @@ export function VehicleTable({ vehicles, drivers }: VehicleTableProps) {
               <TableHead>Vehicle</TableHead>
               <TableHead>Driver</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Fuel Level</TableHead>
+              <TableHead>Fleet</TableHead>
               <TableHead>Odometer</TableHead>
               <TableHead>
                 <span className="sr-only">Actions</span>
@@ -55,7 +55,7 @@ export function VehicleTable({ vehicles, drivers }: VehicleTableProps) {
           </TableHeader>
           <TableBody>
             {vehicles.map((vehicle) => {
-              const driver = getDriver(vehicle.driverId);
+              const driver = getDriver(vehicle.driver_id);
               const driverAvatar = PlaceHolderImages.find(img => img.id === driver?.avatar);
 
               return (
@@ -63,8 +63,8 @@ export function VehicleTable({ vehicles, drivers }: VehicleTableProps) {
                   <TableCell className="font-medium">
                     <div className="flex items-center gap-3">
                        <div>
-                        <div className="font-semibold">{vehicle.name}</div>
-                        <div className="text-xs text-muted-foreground">{vehicle.registration}</div>
+                        <div className="font-semibold">{vehicle.plate}</div>
+                        <div className="text-xs text-muted-foreground">{vehicle.type}</div>
                        </div>
                     </div>
                   </TableCell>
@@ -84,8 +84,8 @@ export function VehicleTable({ vehicles, drivers }: VehicleTableProps) {
                   <TableCell>
                     <Badge variant={statusVariant[vehicle.status]}>{vehicle.status}</Badge>
                   </TableCell>
-                  <TableCell>{vehicle.fuelLevel}%</TableCell>
-                  <TableCell>{vehicle.odometer.toLocaleString()} mi</TableCell>
+                  <TableCell>{vehicle.fleet}</TableCell>
+                  <TableCell>{vehicle.odo_km.toLocaleString()} km</TableCell>
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>

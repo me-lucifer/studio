@@ -14,9 +14,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { maintenanceSchedule, getVehicleById } from '@/lib/data';
+import { vehicles, getVehicleById } from '@/lib/data';
+import { MaintenanceTicket } from '@/lib/types';
 
-export function MaintenanceTable() {
+export function MaintenanceTable({ maintenanceSchedule }: { maintenanceSchedule: MaintenanceTicket[] }) {
   return (
     <Card>
       <CardHeader>
@@ -36,14 +37,14 @@ export function MaintenanceTable() {
           </TableHeader>
           <TableBody>
             {maintenanceSchedule.map((item) => {
-              const vehicle = getVehicleById(item.vehicleId);
+              const vehicle = getVehicleById(item.vehicle_id);
               return (
                 <TableRow key={item.id}>
-                  <TableCell className="font-medium">{vehicle?.name}</TableCell>
+                  <TableCell className="font-medium">{vehicle?.plate}</TableCell>
                   <TableCell>
-                    <Badge variant="outline">{item.serviceType}</Badge>
+                    <Badge variant="outline">{item.type}</Badge>
                   </TableCell>
-                  <TableCell className="text-right">{item.date}</TableCell>
+                  <TableCell className="text-right">{item.due_date}</TableCell>
                 </TableRow>
               );
             })}
