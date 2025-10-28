@@ -78,10 +78,7 @@ export function MaintenanceTicketCard({ ticket, onEdit }: MaintenanceTicketCardP
             <Tag className="h-4 w-4" />
             <span>{ticket.vendor}</span>
         </div>
-        <div className="flex items-center gap-2 text-muted-foreground">
-            <DollarSign className="h-4 w-4" />
-            <span>Est. {ticket.est_cost.toFixed(2)} OMR</span>
-        </div>
+        
         <div className="pt-2">
             <Badge variant={priorityVariant[ticket.priority]}>{ticket.priority}</Badge>
         </div>
