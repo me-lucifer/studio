@@ -56,6 +56,7 @@ import { Separator } from '../ui/separator';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useToast } from '@/hooks/use-toast';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface OdometerTableProps {
   fuelEntries: FuelEntry[];
@@ -88,7 +89,8 @@ export function OdometerTable({
 
   React.useEffect(() => {
     setIsClient(true);
-  }, []);
+    setFuelEntries(initialFuelEntries);
+  }, [initialFuelEntries]);
 
   const getVehicle = (vehicleId: string) =>
     vehicles.find((v) => v.id === vehicleId);
@@ -166,11 +168,14 @@ export function OdometerTable({
                   <TableCell>
                     <div className="flex gap-1">
                       {entry.flags.map((flag, i) => (
-                        <AlertTriangle
-                          key={i}
-                          className="h-4 w-4 text-destructive"
-                          title={flag}
-                        />
+                        <Tooltip key={i}>
+                            <TooltipTrigger>
+                                <AlertTriangle className="h-4 w-4 text-destructive" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>{flagTooltips[flag]}</p>
+                            </TooltipContent>
+                        </Tooltip>
                       ))}
                     </div>
                   </TableCell>
@@ -245,7 +250,7 @@ export function OdometerTable({
                     <CardContent>
                       <ul className="space-y-1 list-disc list-inside text-destructive text-sm">
                           {selectedEntry.flags.map((flag, index) => (
-                              <li key={index}><strong className="capitalize">{flag}:</strong> {flagTooltips[flag]}</li>
+                              <li key={index}><strong className="capitalize">{flag}:</strong> {flagTooltips[flag as keyof typeof flagTooltips]}</li>
                           ))}
                       </ul>
                     </CardContent>

@@ -14,16 +14,18 @@ import {
 import { Card, CardContent } from '@/components/ui/card';
 import { type FuelEntry } from '@/lib/types';
 import { format } from 'date-fns';
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
+import { useReportFilters } from '@/hooks/use-report-filters';
 
 interface DailyFuelLogTableProps {
     entries: FuelEntry[];
 }
 
 export function DailyFuelLogTable({ entries }: DailyFuelLogTableProps) {
+    const { setExportData } = useReportFilters();
     const [isClient, setIsClient] = React.useState(false);
 
-    React.useEffect(() => {
+    useEffect(() => {
       setIsClient(true);
     }, []);
 
@@ -34,6 +36,31 @@ export function DailyFuelLogTable({ entries }: DailyFuelLogTableProps) {
             return acc;
         }, { quantity: 0, deltaOdometer: 0 });
     }, [entries]);
+
+    useEffect(() => {
+      const dataToExport = entries.map(entry => ({
+        'Issue Date/Time': format(new Date(entry.ts), 'PPpp'),
+        'Vehicle Plate': entry.vehicle_id,
+        'Odometer': entry.odo_km.toLocaleString(),
+        'Delta Odometer': entry.odo_delta_km.toLocaleString(),
+        'Quantity (L)': entry.fuel_l.toFixed(2),
+        'Station': entry.station,
+      }));
+
+      // Add totals row
+      if (entries.length > 0) {
+        dataToExport.push({
+            'Issue Date/Time': 'Totals',
+            'Vehicle Plate': '',
+            'Odometer': '',
+            'Delta Odometer': totals.deltaOdometer.toLocaleString(),
+            'Quantity (L)': totals.quantity.toFixed(2),
+            'Station': '',
+        });
+      }
+
+      setExportData(dataToExport, 'daily_fuel_log');
+    }, [entries, totals, setExportData]);
 
   return (
     <Card>

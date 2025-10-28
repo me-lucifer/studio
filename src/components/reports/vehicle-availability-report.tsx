@@ -15,6 +15,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableFooter,
 } from '@/components/ui/table';
 import {
   ChartContainer,
@@ -28,6 +29,8 @@ import { Progress } from '@/components/ui/progress';
 import { type Vehicle, type MaintenanceTicket } from '@/lib/types';
 import { useMemo, useState, useEffect } from 'react';
 import { Truck, Wrench, CircleOff, Percent } from 'lucide-react';
+import { useReportFilters } from '@/hooks/use-report-filters';
+
 
 interface VehicleAvailabilityReportProps {
   vehicles: Vehicle[];
@@ -47,6 +50,7 @@ const COLORS = {
 };
 
 export function VehicleAvailabilityReport({ vehicles, maintenanceTickets }: VehicleAvailabilityReportProps) {
+    const { setExportData } = useReportFilters();
     const [isClient, setIsClient] = useState(false);
 
     useEffect(() => {
@@ -59,6 +63,7 @@ export function VehicleAvailabilityReport({ vehicles, maintenanceTickets }: Vehi
                 kpis: { avgUptime: 0, avgMaintenance: 0, avgDown: 0 },
                 tableData: [],
                 chartData: [],
+                totals: { uptime: 0, maintenance: 0, down: 0 },
             };
         }
     
@@ -96,9 +101,9 @@ export function VehicleAvailabilityReport({ vehicles, maintenanceTickets }: Vehi
         const totalHours = totalUptime + totalMaintenance + totalDown;
 
         const kpis = {
-            avgUptime: (totalUptime / totalHours) * 100,
-            avgMaintenance: (totalMaintenance / totalHours) * 100,
-            avgDown: (totalDown / totalHours) * 100,
+            avgUptime: totalHours > 0 ? (totalUptime / totalHours) * 100 : 0,
+            avgMaintenance: totalHours > 0 ? (totalMaintenance / totalHours) * 100 : 0,
+            avgDown: totalHours > 0 ? (totalDown / totalHours) * 100 : 0,
         };
 
         const chartData = [
@@ -107,8 +112,31 @@ export function VehicleAvailabilityReport({ vehicles, maintenanceTickets }: Vehi
             { name: 'down', value: totalDown, label: 'Down' },
         ];
 
-        return { kpis, tableData, chartData };
+        const totals = { uptime: totalUptime, maintenance: totalMaintenance, down: totalDown };
+
+        return { kpis, tableData, chartData, totals };
     }, [vehicles, maintenanceTickets, isClient]);
+
+    useEffect(() => {
+        const dataToExport = reportData.tableData.map(v => ({
+            'Vehicle': v.plate,
+            'Uptime (hrs)': v.uptimeHours.toFixed(0),
+            'Maintenance (hrs)': v.maintenanceHours.toFixed(0),
+            'Down (hrs)': v.downHours.toFixed(0),
+            'Availability (%)': v.availability.toFixed(1),
+        }));
+
+        if (reportData.tableData.length > 0) {
+            dataToExport.push({
+                'Vehicle': 'Fleet Totals',
+                'Uptime (hrs)': reportData.totals.uptime.toFixed(0),
+                'Maintenance (hrs)': reportData.totals.maintenance.toFixed(0),
+                'Down (hrs)': reportData.totals.down.toFixed(0),
+                'Availability (%)': reportData.kpis.avgUptime.toFixed(1),
+            });
+        }
+        setExportData(dataToExport, 'vehicle_availability');
+    }, [reportData, setExportData]);
 
     if (!isClient) return <p>Loading report...</p>;
 
@@ -180,6 +208,20 @@ export function VehicleAvailabilityReport({ vehicles, maintenanceTickets }: Vehi
                                     </TableRow>
                                 ))}
                             </TableBody>
+                            <TableFooter>
+                                <TableRow>
+                                    <TableCell className="font-bold">Fleet Totals</TableCell>
+                                    <TableCell className="font-bold">{reportData.totals.uptime.toFixed(0)}</TableCell>
+                                    <TableCell className="font-bold">{reportData.totals.maintenance.toFixed(0)}</TableCell>
+                                    <TableCell className="font-bold">{reportData.totals.down.toFixed(0)}</TableCell>
+                                    <TableCell>
+                                        <div className="flex items-center gap-2 font-bold">
+                                            <Progress value={reportData.kpis.avgUptime} className="w-20" />
+                                            <span>{reportData.kpis.avgUptime.toFixed(1)}%</span>
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                            </TableFooter>
                         </Table>
                     </CardContent>
                 </Card>
