@@ -10,19 +10,15 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Globe, LogOut } from 'lucide-react';
-import { useAuth, useUser } from '@/firebase';
-import { signOut } from 'firebase/auth';
-import { redirect } from 'next/navigation';
+import { useUser } from '@/firebase';
+import { useRouter } from 'next/navigation';
 
 export default function ProfilePage() {
   const { user } = useUser();
-  const auth = useAuth();
+  const router = useRouter();
 
-  const handleLogout = async () => {
-    if (auth) {
-      await signOut(auth);
-      // The main layout will handle the redirect to /login
-    }
+  const handleLogout = () => {
+    router.push('/login');
   };
 
   return (
