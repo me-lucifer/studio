@@ -41,6 +41,13 @@ export function AppSidebar() {
   const pathname = usePathname();
   const userAvatar = PlaceHolderImages.find(img => img.id === 'user-avatar');
 
+  const isActive = (href: string) => {
+    if (href === '/dashboard') {
+        return pathname === href;
+    }
+    return pathname.startsWith(href);
+  }
+
   return (
     <Sidebar collapsible="icon" variant="sidebar" side="left">
       <SidebarHeader>
@@ -57,7 +64,7 @@ export function AppSidebar() {
             <SidebarMenuItem key={item.label}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname === item.href}
+                isActive={isActive(item.href)}
                 tooltip={{
                   children: item.label,
                 }}
