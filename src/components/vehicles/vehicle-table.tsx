@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import {
   Table,
   TableBody,
@@ -17,11 +16,13 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, Trash2, Pencil } from 'lucide-react';
+import { MoreHorizontal, Trash2, Pencil, Wrench, AlertTriangle, PlayCircle } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { type Vehicle, type Driver } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { fuelEntries, maintenanceTickets } from '@/lib/data';
+import { format, isAfter, parseISO } from 'date-fns';
 
 interface VehicleTableProps {
   vehicles: Vehicle[];
@@ -36,18 +37,35 @@ const statusVariant = {
 
 export function VehicleTable({ vehicles, drivers }: VehicleTableProps) {
   const getDriver = (driverId?: string) => drivers.find((d) => d.id === driverId);
-  
+
+  const getVehicleInfo = (vehicleId: string) => {
+    const lastFuelEntry = fuelEntries
+      .filter(entry => entry.vehicle_id === vehicleId)
+      .sort((a, b) => isAfter(parseISO(b.ts), parseISO(a.ts)) ? 1 : -1)[0];
+
+    const nextService = maintenanceTickets
+      .filter(ticket => ticket.vehicle_id === vehicleId && (ticket.status === 'Scheduled' || ticket.status === 'In Progress'))
+      .sort((a, b) => isAfter(parseISO(a.due_date), parseISO(b.due_date)) ? 1 : -1)[0];
+      
+    return {
+      lastFuelDate: lastFuelEntry ? parseISO(lastFuelEntry.ts) : null,
+      nextServiceDate: nextService ? parseISO(nextService.due_date) : null,
+    };
+  };
+
   return (
     <Card>
-      <CardContent>
+      <CardContent className="pt-6">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Vehicle</TableHead>
+              <TableHead>Plate</TableHead>
               <TableHead>Driver</TableHead>
-              <TableHead>Status</TableHead>
               <TableHead>Fleet</TableHead>
               <TableHead>Odometer</TableHead>
+              <TableHead>Last Fuel</TableHead>
+              <TableHead>Next Service</TableHead>
+              <TableHead>Status</TableHead>
               <TableHead>
                 <span className="sr-only">Actions</span>
               </TableHead>
@@ -57,16 +75,13 @@ export function VehicleTable({ vehicles, drivers }: VehicleTableProps) {
             {vehicles.map((vehicle) => {
               const driver = getDriver(vehicle.driver_id);
               const driverAvatar = PlaceHolderImages.find(img => img.id === driver?.avatar);
+              const { lastFuelDate, nextServiceDate } = getVehicleInfo(vehicle.id);
 
               return (
                 <TableRow key={vehicle.id}>
                   <TableCell className="font-medium">
-                    <div className="flex items-center gap-3">
-                       <div>
-                        <div className="font-semibold">{vehicle.plate}</div>
-                        <div className="text-xs text-muted-foreground">{vehicle.type}</div>
-                       </div>
-                    </div>
+                    <div>{vehicle.plate}</div>
+                    <div className="text-xs text-muted-foreground">{vehicle.type}</div>
                   </TableCell>
                   <TableCell>
                     {driver ? (
@@ -78,14 +93,20 @@ export function VehicleTable({ vehicles, drivers }: VehicleTableProps) {
                          <span>{driver.name}</span>
                        </div>
                     ) : (
-                      'Unassigned'
+                      <span className="text-muted-foreground">Unassigned</span>
                     )}
+                  </TableCell>
+                  <TableCell>{vehicle.fleet}</TableCell>
+                  <TableCell>{vehicle.odo_km.toLocaleString()} km</TableCell>
+                  <TableCell>
+                    {lastFuelDate ? format(lastFuelDate, 'PP') : 'N/A'}
+                  </TableCell>
+                  <TableCell>
+                  {nextServiceDate ? format(nextServiceDate, 'PP') : 'N/A'}
                   </TableCell>
                   <TableCell>
                     <Badge variant={statusVariant[vehicle.status]}>{vehicle.status}</Badge>
                   </TableCell>
-                  <TableCell>{vehicle.fleet}</TableCell>
-                  <TableCell>{vehicle.odo_km.toLocaleString()} km</TableCell>
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -96,8 +117,14 @@ export function VehicleTable({ vehicles, drivers }: VehicleTableProps) {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem><Pencil className="mr-2 h-4 w-4" />Edit</DropdownMenuItem>
+                        <DropdownMenuItem><Pencil className="mr-2 h-4 w-4" />View / Edit</DropdownMenuItem>
+                        <DropdownMenuItem><Wrench className="mr-2 h-4 w-4" />Schedule Maintenance</DropdownMenuItem>
                         <DropdownMenuSeparator />
+                        {vehicle.status === 'Down' ? (
+                            <DropdownMenuItem><PlayCircle className="mr-2 h-4 w-4" />Return to Service</DropdownMenuItem>
+                        ) : (
+                            <DropdownMenuItem><AlertTriangle className="mr-2 h-4 w-4" />Set as Down</DropdownMenuItem>
+                        )}
                         <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10"><Trash2 className="mr-2 h-4 w-4" />Delete</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>

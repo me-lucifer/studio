@@ -8,12 +8,14 @@ export type Station = {
   name: string;
 };
 
+export type VehicleStatus = 'Active' | 'Maintenance' | 'Down';
+
 export type Vehicle = {
   id: string;
   plate: string;
   type: string; // Van, Truck, Crane, etc.
   fleet: string; // North Fleet, South Fleet
-  status: 'Active' | 'Maintenance' | 'Down';
+  status: VehicleStatus;
   driver_id?: string;
   fuel_level_percent: number;
   odo_km: number;

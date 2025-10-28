@@ -1,22 +1,93 @@
+'use client';
+
+import { useState } from 'react';
 import { PageHeader } from '@/components/shared/page-header';
 import { VehicleTable } from '@/components/vehicles/vehicle-table';
 import { Button } from '@/components/ui/button';
-import { PlusCircle } from 'lucide-react';
-import { vehicles, drivers } from '@/lib/data';
+import { Download, PlusCircle } from 'lucide-react';
+import { vehicles, drivers, fleets } from '@/lib/data';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { VehicleStatus } from '@/lib/types';
+
+const vehicleTypes = [...new Set(vehicles.map((v) => v.type))];
+const vehicleStatuses: VehicleStatus[] = ['Active', 'Maintenance', 'Down'];
 
 export default function VehiclesPage() {
+  const [fleetFilter, setFleetFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [typeFilter, setTypeFilter] = useState<string>('all');
+
+  const filteredVehicles = vehicles.filter((vehicle) => {
+    return (
+      (fleetFilter === 'all' || vehicle.fleet === fleetFilter) &&
+      (statusFilter === 'all' || vehicle.status === statusFilter) &&
+      (typeFilter === 'all' || vehicle.type === typeFilter)
+    );
+  });
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Vehicle Fleet"
         description="Manage your fleet of vehicles."
       >
-        <Button>
-          <PlusCircle className="mr-2" />
-          Add Vehicle
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline">
+            <Download className="mr-2" />
+            Export CSV
+          </Button>
+          <Button>
+            <PlusCircle className="mr-2" />
+            Add Vehicle
+          </Button>
+        </div>
       </PageHeader>
-      <VehicleTable vehicles={vehicles} drivers={drivers} />
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Select value={fleetFilter} onValueChange={setFleetFilter}>
+          <SelectTrigger>
+            <SelectValue placeholder="Filter by Fleet..." />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Fleets</SelectItem>
+            {fleets.map((fleet) => (
+              <SelectItem key={fleet.id} value={fleet.name}>
+                {fleet.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger>
+            <SelectValue placeholder="Filter by Status..." />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Statuses</SelectItem>
+            {vehicleStatuses.map((status) => (
+              <SelectItem key={status} value={status}>
+                {status}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        
+        <Select value={typeFilter} onValueChange={setTypeFilter}>
+          <SelectTrigger>
+            <SelectValue placeholder="Filter by Type..." />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Types</SelectItem>
+            {vehicleTypes.map((type) => (
+              <SelectItem key={type} value={type}>
+                {type}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <VehicleTable vehicles={filteredVehicles} drivers={drivers} />
     </div>
   );
 }
