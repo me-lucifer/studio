@@ -28,6 +28,12 @@ function StatCardSkeleton() {
     );
 }
 
+const flagTooltips = {
+  'low ocr': 'OCR confidence under threshold on latest odometer photo.',
+  'fuel over max': 'Dispensed liters exceed the configured tank capacity.',
+  'odo delta high': 'Unusual distance since last fill (> configured threshold).',
+};
+
 export function StatsCards({ dateRange }: StatsCardsProps) {
   const [isClient, setIsClient] = useState(false);
 
@@ -76,6 +82,7 @@ export function StatsCards({ dateRange }: StatsCardsProps) {
       icon: Truck,
       color: 'text-success-foreground',
       bgColor: 'bg-success',
+      tooltip: 'Total count of vehicles currently in an "Active" operational status.',
     },
     {
       title: 'In Maintenance',
@@ -83,6 +90,7 @@ export function StatsCards({ dateRange }: StatsCardsProps) {
       icon: Wrench,
       color: 'text-warning-foreground',
       bgColor: 'bg-warning',
+      tooltip: 'Total count of vehicles currently undergoing scheduled or unscheduled maintenance.',
     },
     {
       title: 'Down',
@@ -90,18 +98,21 @@ export function StatsCards({ dateRange }: StatsCardsProps) {
       icon: CircleOff,
       color: 'text-destructive-foreground',
       bgColor: 'bg-destructive',
+      tooltip: 'Total count of vehicles that are out of service and not operational.',
     },
     {
       title: 'Fuel Today',
       value: `${fuelTodayLiters.toFixed(2)} L`,
       icon: Fuel,
       color: 'text-blue-500',
+      tooltip: 'Total liters of fuel dispensed for the selected period.',
     },
     {
       title: 'Cost Today',
       value: `${costTodayOMR.toFixed(2)} OMR`,
       icon: Banknote,
       color: 'text-purple-500',
+      tooltip: 'Total cost of fuel for the selected period.',
     },
     {
       title: 'Odo Δ Today',

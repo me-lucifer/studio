@@ -73,6 +73,12 @@ const statusVariant = {
   Rejected: 'destructive',
 } as const;
 
+const flagTooltips: { [key: string]: string } = {
+  'low ocr': 'OCR confidence under threshold on latest odometer photo.',
+  'fuel over max': 'Dispensed liters exceed the configured tank capacity.',
+  'odo delta high': 'Unusual distance since last fill (> configured threshold).',
+};
+
 export function FuelQueueTable({
   fuelEntries: initialFuelEntries,
   vehicles,
@@ -313,9 +319,9 @@ export function FuelQueueTable({
                         <h3 className="text-lg font-semibold text-destructive">Flags Detected</h3>
                     </CardHeader>
                     <CardContent>
-                      <ul className="space-y-1 list-disc list-inside text-destructive">
+                      <ul className="space-y-1 list-disc list-inside text-destructive text-sm">
                           {selectedEntry.flags.map((flag, index) => (
-                              <li key={index} className="capitalize">{flag}</li>
+                              <li key={index}><strong className="capitalize">{flag}:</strong> {flagTooltips[flag]}</li>
                           ))}
                       </ul>
                     </CardContent>

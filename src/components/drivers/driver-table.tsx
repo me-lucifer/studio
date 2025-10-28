@@ -39,7 +39,7 @@ const statusVariant = {
   Inactive: 'secondary',
 } as const;
 
-const flagTooltips = {
+const flagTooltips: { [key: string]: string } = {
   'low ocr': 'OCR confidence under threshold on latest odometer photo.',
   'fuel over max': 'Dispensed liters exceed the configured tank capacity.',
   'odo delta high': 'Unusual distance since last fill (> configured threshold).',
