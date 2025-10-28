@@ -8,6 +8,7 @@ import { Button } from '../ui/button';
 import { PlusCircle } from 'lucide-react';
 import { VehicleOverviewTab } from './vehicle-overview-tab';
 import { VehicleFuelTab } from './vehicle-fuel-tab';
+import { VehicleOdometerTab } from './vehicle-odometer-tab';
 
 interface VehicleDetailTabsProps {
     vehicle: Vehicle;
@@ -31,15 +32,7 @@ export function VehicleDetailTabs({ vehicle, onScheduleMaintenance }: VehicleDet
         <VehicleFuelTab vehicle={vehicle} />
       </TabsContent>
       <TabsContent value="odometer">
-        <Card>
-          <CardHeader>
-            <CardTitle>Odometer History</CardTitle>
-            <CardDescription>Odometer readings and mileage analysis for {vehicle.plate}.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p>Odometer history content coming soon...</p>
-          </CardContent>
-        </Card>
+        <VehicleOdometerTab vehicle={vehicle} />
       </TabsContent>
       <TabsContent value="maintenance">
         <Card>
