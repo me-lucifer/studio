@@ -18,15 +18,27 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
+import { MaintenanceTicket } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
 
 export default function VehicleDetailPage() {
   const params = useParams();
   const id = params.id as string;
   const [isWorkOrderDialogOpen, setIsWorkOrderDialogOpen] = useState(false);
+  const { toast } = useToast();
 
   const vehicle = getVehicleById(id);
   const driver = vehicle ? getDriverById(vehicle.driver_id) : undefined;
   const fleet = fleets.find(f => f.name === vehicle?.fleet);
+
+  const handleTicketCreate = (newTicket: MaintenanceTicket) => {
+    // In a real app, you would also update a shared state or refetch data.
+    // For this mock, we just show a toast.
+    toast({
+        title: 'Work Order Scheduled',
+        description: `A ${newTicket.type.toLowerCase()} has been scheduled for vehicle ${newTicket.vehicle_id}.`,
+    });
+  };
 
   if (!vehicle) {
     return <div>Vehicle not found</div>;
@@ -80,6 +92,7 @@ export default function VehicleDetailPage() {
         isOpen={isWorkOrderDialogOpen}
         setIsOpen={setIsWorkOrderDialogOpen}
         vehicle={vehicle}
+        onTicketCreate={handleTicketCreate}
       />
     </div>
   );

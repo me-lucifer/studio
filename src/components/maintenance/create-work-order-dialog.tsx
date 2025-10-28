@@ -33,7 +33,7 @@ import { CalendarIcon, Paperclip } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import type { Vehicle } from '@/lib/types';
+import type { MaintenanceTicket, Vehicle } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
@@ -42,6 +42,7 @@ interface CreateWorkOrderDialogProps {
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
   vehicle: Vehicle;
+  onTicketCreate: (newTicket: MaintenanceTicket) => void;
 }
 
 const workOrderSchema = z.object({
@@ -63,6 +64,7 @@ export function CreateWorkOrderDialog({
   isOpen,
   setIsOpen,
   vehicle,
+  onTicketCreate,
 }: CreateWorkOrderDialogProps) {
   const { toast } = useToast();
   const form = useForm<z.infer<typeof workOrderSchema>>({
@@ -75,11 +77,18 @@ export function CreateWorkOrderDialog({
   });
 
   function onSubmit(values: z.infer<typeof workOrderSchema>) {
-    console.log(values);
-    toast({
-      title: 'Work Order Scheduled',
-      description: `A ${values.workType.toLowerCase()} has been scheduled for ${vehicle.plate}.`,
-    });
+    const newTicket: MaintenanceTicket = {
+        id: `M${Math.floor(Math.random() * 1000) + 11}`, // Temporary random ID
+        vehicle_id: vehicle.id,
+        type: values.workType,
+        priority: values.priority,
+        due_date: format(values.scheduledDate, 'yyyy-MM-dd'),
+        status: 'Scheduled',
+        vendor: values.vendor || 'Unassigned',
+        est_cost: values.estCost || 0,
+        notes: values.description || '',
+    };
+    onTicketCreate(newTicket);
     setIsOpen(false);
     form.reset();
   }

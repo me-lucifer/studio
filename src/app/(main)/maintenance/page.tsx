@@ -60,6 +60,14 @@ export default function MaintenancePage() {
     setIsEditWorkOrderDialogOpen(false);
   };
 
+  const handleTicketCreate = (newTicket: MaintenanceTicket) => {
+    setMaintenanceTickets(prev => [newTicket, ...prev]);
+    toast({
+        title: 'Work Order Scheduled',
+        description: `A ${newTicket.type.toLowerCase()} has been scheduled for vehicle ${newTicket.vehicle_id}.`,
+    });
+  };
+
   const handleExport = () => {
     const dataToExport = filteredTickets.map(ticket => {
         const vehicle = vehicles.find(v => v.id === ticket.vehicle_id);
@@ -119,6 +127,7 @@ export default function MaintenancePage() {
             isOpen={isWorkOrderDialogOpen}
             setIsOpen={setIsWorkOrderDialogOpen}
             vehicle={firstVehicle}
+            onTicketCreate={handleTicketCreate}
         />
       )}
       {selectedTicket && (
