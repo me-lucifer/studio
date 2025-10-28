@@ -1,7 +1,6 @@
 'use client';
 import { usePathname } from 'next/navigation';
 import { SidebarTrigger } from '@/components/ui/sidebar';
-import { DateRangePicker } from '@/components/shared/date-range-picker';
 
 const pathToTitle: { [key: string]: string } = {
   '/dashboard': 'Dashboard',
@@ -23,9 +22,6 @@ export function AppHeader() {
       <SidebarTrigger className="md:hidden" />
       <div className="flex w-full items-center justify-between">
         <h1 className="text-xl md:text-2xl font-semibold font-headline">{title}</h1>
-        <div className="flex items-center gap-4">
-          <DateRangePicker />
-        </div>
       </div>
     </header>
   );

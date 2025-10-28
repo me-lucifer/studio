@@ -1,6 +1,6 @@
 'use client';
 
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
+import { Line, LineChart, CartesianGrid, XAxis, YAxis, Legend } from 'recharts';
 import {
   Card,
   CardContent,
@@ -12,10 +12,13 @@ import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent
 } from '@/components/ui/chart';
 import { FuelEntry } from '@/lib/types';
 import { useMemo } from 'react';
-import { format } from 'date-fns';
+import { format, isWithinInterval } from 'date-fns';
+import { DateRange } from 'react-day-picker';
 
 const chartConfig = {
   fuel: {
@@ -24,9 +27,18 @@ const chartConfig = {
   },
 };
 
-export function FuelChart({ data }: { data: FuelEntry[] }) {
+interface FuelChartProps {
+  data: FuelEntry[];
+  dateRange?: DateRange;
+}
+
+export function FuelChart({ data, dateRange }: FuelChartProps) {
   const chartData = useMemo(() => {
-    const dailyFuel = data.reduce((acc, entry) => {
+    const filteredData = dateRange?.from && dateRange.to 
+      ? data.filter(entry => isWithinInterval(new Date(entry.ts), { start: dateRange.from!, end: dateRange.to! }))
+      : data;
+
+    const dailyFuel = filteredData.reduce((acc, entry) => {
       const date = format(new Date(entry.ts), 'yyyy-MM-dd');
       if (!acc[date]) {
         acc[date] = 0;
@@ -38,16 +50,17 @@ export function FuelChart({ data }: { data: FuelEntry[] }) {
     return Object.entries(dailyFuel)
       .map(([date, fuel]) => ({ date: format(new Date(date), 'MMM d'), fuel }))
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-  }, [data]);
+  }, [data, dateRange]);
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Fuel Consumption</CardTitle>
-        <CardDescription>Last 14 Days (in Liters)</CardDescription>
+        <CardTitle>Daily Fuel Consumption</CardTitle>
+        <CardDescription>Fuel consumed in Liters over the selected period.</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
-          <BarChart data={chartData}>
+          <LineChart data={chartData}>
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="date"
@@ -57,8 +70,9 @@ export function FuelChart({ data }: { data: FuelEntry[] }) {
             />
             <YAxis />
             <ChartTooltip content={<ChartTooltipContent />} />
-            <Bar dataKey="fuel" fill="var(--color-fuel)" radius={4} />
-          </BarChart>
+            <Legend content={<ChartLegendContent />} />
+            <Line dataKey="fuel" type="monotone" stroke="var(--color-fuel)" strokeWidth={2} dot={false} />
+          </LineChart>
         </ChartContainer>
       </CardContent>
     </Card>

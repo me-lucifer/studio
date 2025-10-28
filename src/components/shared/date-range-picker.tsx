@@ -14,13 +14,24 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 
+interface DateRangePickerProps extends React.HTMLAttributes<HTMLDivElement> {
+  onDateChange?: (dateRange: DateRange | undefined) => void;
+}
+
 export function DateRangePicker({
   className,
-}: React.HTMLAttributes<HTMLDivElement>) {
+  onDateChange
+}: DateRangePickerProps) {
   const [date, setDate] = React.useState<DateRange | undefined>({
-    from: addDays(new Date(), -7),
+    from: addDays(new Date(), -13),
     to: new Date(),
   });
+
+  React.useEffect(() => {
+    if (onDateChange) {
+      onDateChange(date);
+    }
+  }, [date, onDateChange]);
 
   return (
     <div className={cn('grid gap-2', className)}>
