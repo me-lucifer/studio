@@ -34,6 +34,7 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
+    AlertDialogTrigger,
   } from "@/components/ui/alert-dialog"
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal, Eye, CheckCircle, XCircle, AlertTriangle, User, Truck, Gauge, Fuel, ShoppingCart, StickyNote, Paperclip, FileImage } from 'lucide-react';
@@ -166,62 +167,64 @@ export function FuelQueueTable({
                           <Badge variant={statusVariant[entry.status]}>{entry.status}</Badge>
                         </TableCell>
                         <TableCell>
-                          <AlertDialog>
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button aria-haspopup="true" size="icon" variant="ghost">
-                                    <MoreHorizontal className="h-4 w-4" />
-                                    <span className="sr-only">Toggle menu</span>
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                  <DropdownMenuItem onSelect={() => handleViewClick(entry)}>
-                                    <Eye className="mr-2 h-4 w-4" />
-                                    View
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button aria-haspopup="true" size="icon" variant="ghost">
+                                <MoreHorizontal className="h-4 w-4" />
+                                <span className="sr-only">Toggle menu</span>
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                              <DropdownMenuItem onSelect={() => handleViewClick(entry)}>
+                                <Eye className="mr-2 h-4 w-4" />
+                                View
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                  <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                                    <CheckCircle className="mr-2 h-4 w-4" />
+                                    Approve
                                   </DropdownMenuItem>
-                                  <DropdownMenuSeparator />
-                                  <AlertDialogTrigger asChild>
-                                      <DropdownMenuItem>
-                                      <CheckCircle className="mr-2 h-4 w-4" />
-                                      Approve
-                                      </DropdownMenuItem>
-                                  </AlertDialogTrigger>
-                                  <AlertDialogTrigger asChild>
-                                      <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10">
-                                      <XCircle className="mr-2 h-4 w-4" />
-                                      Reject
-                                      </DropdownMenuItem>
-                                  </AlertDialogTrigger>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                              <AlertDialogContent>
-                                  <AlertDialogHeader>
-                                      <AlertDialogTitle>Approve Fuel Entry?</AlertDialogTitle>
-                                      <AlertDialogDescription>
-                                          This action will mark the fuel entry as approved. You can add an optional note.
-                                      </AlertDialogDescription>
-                                  </AlertDialogHeader>
-                                  <Textarea placeholder="Optional note..."/>
-                                  <AlertDialogFooter>
-                                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                      <AlertDialogAction>Approve</AlertDialogAction>
-                                  </AlertDialogFooter>
-                              </AlertDialogContent>
-                              <AlertDialogContent>
-                                  <AlertDialogHeader>
-                                      <AlertDialogTitle>Reject Fuel Entry?</AlertDialogTitle>
-                                      <AlertDialogDescription>
-                                          This action will mark the fuel entry as rejected. Please provide a reason.
-                                      </AlertDialogDescription>
-                                  </AlertDialogHeader>
-                                  <Textarea placeholder="Reason for rejection..."/>
-                                  <AlertDialogFooter>
-                                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                      <AlertDialogAction>Reject</AlertDialogAction>
-                                  </AlertDialogFooter>
-                              </AlertDialogContent>
-                          </AlertDialog>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                        <AlertDialogTitle>Approve Fuel Entry?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This action will mark the fuel entry as approved. You can add an optional note.
+                                        </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <Textarea placeholder="Optional note..."/>
+                                    <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction>Approve</AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                    <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10" onSelect={(e) => e.preventDefault()}>
+                                        <XCircle className="mr-2 h-4 w-4" />
+                                        Reject
+                                    </DropdownMenuItem>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                        <AlertDialogTitle>Reject Fuel Entry?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This action will mark the fuel entry as rejected. Please provide a reason.
+                                        </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <Textarea placeholder="Reason for rejection..."/>
+                                    <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction>Reject</AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </TableCell>
                       </TableRow>
                     );
@@ -379,3 +382,5 @@ export function FuelQueueTable({
     </>
   );
 }
+
+    
