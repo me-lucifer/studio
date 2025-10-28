@@ -140,7 +140,7 @@ export function FuelQueueTable({
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredEntries.map((entry) => {
+                  {filteredEntries.length > 0 ? filteredEntries.map((entry) => {
                     const vehicle = getVehicle(entry.vehicle_id);
                     const driver = getDriver(entry.driver_id);
                     return (
@@ -225,7 +225,13 @@ export function FuelQueueTable({
                         </TableCell>
                       </TableRow>
                     );
-                  })}
+                  }) : (
+                    <TableRow>
+                        <TableCell colSpan={12} className="h-24 text-center">
+                            No fuel entries in this category.
+                        </TableCell>
+                    </TableRow>
+                  )}
                 </TableBody>
               </Table>
             </CardContent>

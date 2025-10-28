@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent } from '@/components/ui/card';
 import { MaintenanceTicket } from '@/lib/types';
-import { parseISO, isSameDay } from 'date-fns';
+import { parseISO, isSameDay, format } from 'date-fns';
 import { MaintenanceTicketCard } from './maintenance-ticket-card';
 import {
   Popover,
@@ -12,6 +12,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { Button } from '../ui/button';
+import { ScrollArea } from '../ui/scroll-area';
 
 interface MaintenanceCalendarProps {
   tickets: MaintenanceTicket[];
@@ -21,7 +22,7 @@ export function MaintenanceCalendar({ tickets }: MaintenanceCalendarProps) {
   const [date, setDate] = useState<Date | undefined>(new Date());
 
   const ticketsByDay = tickets.reduce((acc, ticket) => {
-    const day = ticket.due_date;
+    const day = format(new Date(ticket.due_date), 'yyyy-MM-dd');
     if (!acc[day]) {
       acc[day] = [];
     }
@@ -44,6 +45,10 @@ export function MaintenanceCalendar({ tickets }: MaintenanceCalendarProps) {
       borderRadius: '9999px'
     },
   };
+  
+  const selectedDayString = date ? format(date, 'yyyy-MM-dd') : '';
+  const ticketsForSelectedDay = ticketsByDay[selectedDayString] || [];
+
 
   return (
     <Card>
@@ -59,7 +64,8 @@ export function MaintenanceCalendar({ tickets }: MaintenanceCalendarProps) {
               modifiersStyles={modifiersStyles}
               components={{
                 DayContent: (props) => {
-                  const dayTickets = ticketsByDay[props.date.toISOString().split('T')[0]] || [];
+                  const dayKey = format(props.date, 'yyyy-MM-dd');
+                  const dayTickets = ticketsByDay[dayKey] || [];
                   if (dayTickets.length > 0) {
                     return (
                         <Popover>
@@ -73,7 +79,7 @@ export function MaintenanceCalendar({ tickets }: MaintenanceCalendarProps) {
                                 <div className="grid gap-4">
                                 <div className="space-y-2">
                                     <h4 className="font-medium leading-none">
-                                    Maintenance for {props.date.toLocaleDateString()}
+                                    Maintenance for {format(props.date, 'PP')}
                                     </h4>
                                     <p className="text-sm text-muted-foreground">
                                     {dayTickets.length} ticket(s) scheduled.
@@ -96,20 +102,21 @@ export function MaintenanceCalendar({ tickets }: MaintenanceCalendarProps) {
           </div>
           <div className="md:col-span-1">
             <h3 className="font-semibold text-lg mb-4">
-              Tickets for {date ? date.toLocaleDateString() : 'selected date'}
+              Tickets for {date ? format(date, 'PP') : 'selected date'}
             </h3>
-            <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
-              {date &&
-              (ticketsByDay[date.toISOString().split('T')[0]] || []).length > 0 ? (
-                (ticketsByDay[date.toISOString().split('T')[0]] || []).map(
-                  (ticket) => <MaintenanceTicketCard key={ticket.id} ticket={ticket} />
-                )
-              ) : (
-                <p className="text-sm text-muted-foreground text-center py-4">
-                  No tickets scheduled for this day.
-                </p>
-              )}
-            </div>
+            <ScrollArea className="h-[500px] pr-4">
+                <div className="space-y-4">
+                {ticketsForSelectedDay.length > 0 ? (
+                    ticketsForSelectedDay.map(
+                    (ticket) => <MaintenanceTicketCard key={ticket.id} ticket={ticket} />
+                    )
+                ) : (
+                    <div className="text-center text-muted-foreground text-sm py-8 border-2 border-dashed border-muted-foreground/30 rounded-lg h-[200px] flex flex-col justify-center items-center">
+                        <p>No tickets scheduled for this day.</p>
+                    </div>
+                )}
+                </div>
+            </ScrollArea>
           </div>
         </div>
       </CardContent>

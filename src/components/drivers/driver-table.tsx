@@ -77,7 +77,7 @@ export function DriverTable({ drivers, vehicles, fuelEntries }: DriverTableProps
             </TableRow>
           </TableHeader>
           <TableBody>
-            {driverData.map((driver) => {
+            {driverData.length > 0 ? driverData.map((driver) => {
               const driverAvatar = PlaceHolderImages.find(img => img.id === driver.avatar);
               return (
                 <TableRow key={driver.id}>
@@ -130,7 +130,13 @@ export function DriverTable({ drivers, vehicles, fuelEntries }: DriverTableProps
                   </TableCell>
                 </TableRow>
               );
-            })}
+            }) : (
+                <TableRow>
+                    <TableCell colSpan={8} className="h-24 text-center">
+                        No drivers found.
+                    </TableCell>
+                </TableRow>
+            )}
           </TableBody>
         </Table>
       </CardContent>

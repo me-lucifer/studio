@@ -34,6 +34,8 @@ export default function MaintenancePage() {
       (filters.vendor === 'all' || ticket.vendor === filters.vendor)
     );
   });
+  
+  const handleCreateWorkOrder = () => setIsWorkOrderDialogOpen(true);
 
   return (
     <>
@@ -42,7 +44,7 @@ export default function MaintenancePage() {
           title="Maintenance"
           description="Track and manage all maintenance tasks."
         >
-          <Button onClick={() => setIsWorkOrderDialogOpen(true)}>
+          <Button onClick={handleCreateWorkOrder}>
             <PlusCircle className="mr-2" />
             Create Work Order
           </Button>
@@ -54,7 +56,7 @@ export default function MaintenancePage() {
             <TabsTrigger value="calendar">Calendar</TabsTrigger>
           </TabsList>
           <TabsContent value="board">
-            <MaintenanceBoard tickets={filteredTickets} />
+            <MaintenanceBoard tickets={filteredTickets} onCreateWorkOrder={handleCreateWorkOrder} />
           </TabsContent>
           <TabsContent value="calendar">
             <MaintenanceCalendar tickets={filteredTickets} />

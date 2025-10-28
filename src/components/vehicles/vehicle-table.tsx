@@ -74,7 +74,7 @@ export function VehicleTable({ vehicles, drivers, onScheduleMaintenance }: Vehic
             </TableRow>
           </TableHeader>
           <TableBody>
-            {vehicles.map((vehicle) => {
+            {vehicles.length > 0 ? vehicles.map((vehicle) => {
               const driver = getDriver(vehicle.driver_id);
               const driverAvatar = PlaceHolderImages.find(img => img.id === driver?.avatar);
               const { lastFuelDate, nextServiceDate } = getVehicleInfo(vehicle.id);
@@ -139,7 +139,13 @@ export function VehicleTable({ vehicles, drivers, onScheduleMaintenance }: Vehic
                   </TableCell>
                 </TableRow>
               );
-            })}
+            }) : (
+                <TableRow>
+                    <TableCell colSpan={8} className="h-24 text-center">
+                        No vehicles found for the selected filters.
+                    </TableCell>
+                </TableRow>
+            )}
           </TableBody>
         </Table>
       </CardContent>
