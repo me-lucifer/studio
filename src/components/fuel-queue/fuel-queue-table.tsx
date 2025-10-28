@@ -62,6 +62,7 @@ interface FuelQueueTableProps {
   vehicles: Vehicle[];
   drivers: Driver[];
   onFilteredEntriesChange?: (entries: FuelEntry[]) => void;
+  initialSelectedEntryId?: string | null;
 }
 
 type TabValue = 'all' | 'submitted' | 'flagged' | 'approved' | 'rejected';
@@ -77,6 +78,7 @@ export function FuelQueueTable({
   vehicles,
   drivers,
   onFilteredEntriesChange,
+  initialSelectedEntryId,
 }: FuelQueueTableProps) {
   const [activeTab, setActiveTab] = React.useState<TabValue>('all');
   const [selectedEntry, setSelectedEntry] = React.useState<FuelEntry | null>(null);
@@ -87,7 +89,14 @@ export function FuelQueueTable({
 
   React.useEffect(() => {
     setIsClient(true);
-  }, []);
+    if (initialSelectedEntryId) {
+      const entry = initialFuelEntries.find(e => e.id === initialSelectedEntryId);
+      if (entry) {
+        setSelectedEntry(entry);
+        setIsSheetOpen(true);
+      }
+    }
+  }, [initialSelectedEntryId, initialFuelEntries]);
   
   const handleStatusChange = (entryId: string, newStatus: 'Approved' | 'Rejected') => {
     setFuelEntries(prevEntries => 

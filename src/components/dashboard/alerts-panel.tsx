@@ -64,6 +64,7 @@ export function AlertsPanel({
   const alerts = useMemo(() => {
     if (!isClient) return [];
     const fuelAlerts = fuelEntries
+      .filter(entry => entry.flags.length > 0 && entry.status === 'Submitted')
       .flatMap((entry) =>
         entry.flags.map((flag) => ({
           id: `${entry.id}-${flag}`,
@@ -75,7 +76,7 @@ export function AlertsPanel({
             'MMM d'
           )}`,
           date: new Date(entry.ts),
-          link: '/fuel-queue',
+          link: `/fuel-queue?entryId=${entry.id}`,
         }))
       )
       .sort((a, b) => b.date.getTime() - a.date.getTime());
@@ -100,7 +101,7 @@ export function AlertsPanel({
           'MMM d'
         )}`,
         date: new Date(ticket.due_date),
-        link: '/maintenance',
+        link: `/maintenance/${ticket.id}`,
       }));
 
     return [...fuelAlerts, ...maintenanceAlerts]

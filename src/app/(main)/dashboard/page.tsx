@@ -7,7 +7,7 @@ import { FuelCostByStationChart } from '@/components/dashboard/fuel-cost-by-stat
 import { AlertsPanel } from '@/components/dashboard/alerts-panel';
 import { fuelEntries, maintenanceTickets, vehicles } from '@/lib/data';
 import { DateRange } from 'react-day-picker';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { subDays } from 'date-fns';
 import { DateRangePicker } from '@/components/shared/date-range-picker';
 
@@ -16,6 +16,11 @@ export default function DashboardPage() {
     from: subDays(new Date(), 13),
     to: new Date(),
   });
+
+  const [isClient, setIsClient] = useState(false);
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   return (
     <div className="flex flex-col gap-6">

@@ -8,11 +8,14 @@ import { Button } from '@/components/ui/button';
 import { Download } from 'lucide-react';
 import { exportToCsv } from '@/lib/utils';
 import { format } from 'date-fns';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { FuelEntry } from '@/lib/types';
+import { useSearchParams } from 'next/navigation';
 
 export default function FuelQueuePage() {
   const [filteredEntries, setFilteredEntries] = useState<FuelEntry[]>(fuelEntries);
+  const searchParams = useSearchParams();
+  const entryId = searchParams.get('entryId');
 
   const handleExport = () => {
     const dataToExport = filteredEntries.map(entry => {
@@ -51,6 +54,7 @@ export default function FuelQueuePage() {
         vehicles={vehicles}
         drivers={drivers}
         onFilteredEntriesChange={setFilteredEntries}
+        initialSelectedEntryId={entryId}
       />
     </div>
   );
