@@ -15,7 +15,7 @@ import {
   Wrench,
   CalendarClock,
 } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { addDays, isWithinInterval, format } from 'date-fns';
 import { FuelEntry, MaintenanceTicket } from '@/lib/types';
 import Link from 'next/link';
@@ -25,13 +25,13 @@ interface AlertsPanelProps {
   maintenanceTickets: MaintenanceTicket[];
 }
 
-const flagIcons = {
+const flagIcons: { [key: string]: React.ElementType } = {
   'odo delta high': Gauge,
   'fuel over max': Fuel,
   'low ocr': ScanEye,
 };
 
-const maintenanceIcons = {
+const maintenanceIcons: { [key: string]: React.ElementType } = {
   Service: Wrench,
   Repair: Wrench,
   Inspection: ScanEye,
@@ -41,6 +41,12 @@ export function AlertsPanel({
   fuelEntries,
   maintenanceTickets,
 }: AlertsPanelProps) {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   const alerts = useMemo(() => {
     const fuelAlerts = fuelEntries
       .flatMap((entry) =>
@@ -86,6 +92,10 @@ export function AlertsPanel({
       .sort((a, b) => b.date.getTime() - a.date.getTime())
       .slice(0, 6);
   }, [fuelEntries, maintenanceTickets]);
+
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <Card className="h-full">
