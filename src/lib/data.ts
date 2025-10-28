@@ -88,10 +88,14 @@ for (let i = 13; i >= 0; i--) {
         const odo_km = lastOdo[vehicle.id] + odo_delta_km;
         lastOdo[vehicle.id] = odo_km;
 
-        const flags = [];
+        const flags: ('odo delta high' | 'fuel over max' | 'low ocr')[] = [];
+        let ocr_confidence = Math.floor(Math.random() * 11) + 90; // 90 to 100
         if (odo_delta_km > 180) flags.push("odo delta high");
         if (fuel_l > 45) flags.push("fuel over max");
-        if (Math.random() < 0.1) flags.push("low ocr");
+        if (Math.random() < 0.1) {
+            flags.push("low ocr");
+            ocr_confidence = Math.floor(Math.random() * 30) + 50; // 50 to 80 for low ocr
+        }
 
         fuelEntries.push({
             id: `FE${fuelEntries.length + 1}`,
@@ -108,6 +112,7 @@ for (let i = 13; i >= 0; i--) {
             payment: ['card', 'cash', 'petrocard'][Math.floor(Math.random() * 3)] as 'card' | 'cash' | 'petrocard',
             flags,
             status: ['Submitted', 'Approved', 'Rejected'][Math.floor(Math.random() * 3)] as 'Submitted' | 'Approved' | 'Rejected',
+            ocr_confidence,
         });
     }
 }

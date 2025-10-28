@@ -46,6 +46,7 @@ export type FuelEntry = {
   payment: 'card' | 'cash' | 'petrocard';
   flags: ('odo delta high' | 'fuel over max' | 'low ocr')[];
   status: 'Submitted' | 'Approved' | 'Rejected';
+  ocr_confidence: number;
 };
 
 export type MaintenanceTicket = {
