@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,9 +8,24 @@ import { useMemo, useState, useEffect } from 'react';
 import { DateRange } from 'react-day-picker';
 import { isWithinInterval } from 'date-fns';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
+import { Skeleton } from '../ui/skeleton';
 
 interface StatsCardsProps {
   dateRange?: DateRange;
+}
+
+function StatCardSkeleton() {
+    return (
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="h-5 w-5" />
+            </CardHeader>
+            <CardContent>
+                <Skeleton className="h-7 w-24" />
+            </CardContent>
+        </Card>
+    );
 }
 
 export function StatsCards({ dateRange }: StatsCardsProps) {
@@ -20,6 +36,8 @@ export function StatsCards({ dateRange }: StatsCardsProps) {
   }, []);
 
   const filteredData = useMemo(() => {
+    if (!isClient) return { fuelToday: [] };
+
     if (!dateRange || !dateRange.from || !dateRange.to) {
       const today = new Date();
       const from = new Date(today.setHours(0, 0, 0, 0));
@@ -37,7 +55,7 @@ export function StatsCards({ dateRange }: StatsCardsProps) {
     );
 
     return { fuelToday };
-  }, [dateRange]);
+  }, [dateRange, isClient]);
 
   const fuelTodayLiters = useMemo(() => {
     return filteredData.fuelToday.reduce((sum, entry) => sum + entry.fuel_l, 0);
@@ -95,7 +113,11 @@ export function StatsCards({ dateRange }: StatsCardsProps) {
   ];
 
   if (!isClient) {
-    return null;
+    return (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+            {[...Array(6)].map((_, i) => <StatCardSkeleton key={i} />)}
+        </div>
+    );
   }
   
   return (

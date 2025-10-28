@@ -78,6 +78,11 @@ export function FuelQueueTable({
   const [activeTab, setActiveTab] = React.useState<TabValue>('all');
   const [selectedEntry, setSelectedEntry] = React.useState<FuelEntry | null>(null);
   const [isSheetOpen, setIsSheetOpen] = React.useState(false);
+  const [isClient, setIsClient] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const getVehicle = (vehicleId: string) => vehicles.find((v) => v.id === vehicleId);
   const getDriver = (driverId: string) => drivers.find((d) => d.id === driverId);
@@ -141,7 +146,7 @@ export function FuelQueueTable({
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredEntries.length > 0 ? filteredEntries.map((entry) => {
+                  {isClient && filteredEntries.length > 0 ? filteredEntries.map((entry) => {
                     const vehicle = getVehicle(entry.vehicle_id);
                     const driver = getDriver(entry.driver_id);
                     return (
@@ -245,13 +250,13 @@ export function FuelQueueTable({
         <SheetContent className="w-full sm:max-w-2xl flex flex-col">
           <SheetHeader className="pr-12">
             <SheetTitle>Fuel Entry Details</SheetTitle>
-            {selectedEntry && (
+            {isClient && selectedEntry && (
               <SheetDescription>
                 {selectedVehicle?.plate} on {format(new Date(selectedEntry.ts), 'PPp')}
               </SheetDescription>
             )}
           </SheetHeader>
-          {selectedEntry && (
+          {isClient && selectedEntry && (
             <>
             <div className="flex-1 overflow-y-auto -mx-6 px-6 py-4 space-y-6">
                 {/* Summary Section */}

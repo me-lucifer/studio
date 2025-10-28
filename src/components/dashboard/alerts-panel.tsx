@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -107,6 +108,24 @@ export function AlertsPanel({
       .slice(0, 6);
   }, [fuelEntries, maintenanceTickets, isClient]);
 
+  if (!isClient) {
+    return (
+        <Card className="h-full">
+          <CardHeader>
+            <CardTitle>Alerts</CardTitle>
+            <CardDescription>
+              Recent warnings and upcoming maintenance.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+                {[...Array(3)].map((_, i) => <AlertSkeleton key={i} />)}
+            </div>
+          </CardContent>
+        </Card>
+    );
+  }
+
   return (
     <Card className="h-full">
       <CardHeader>
@@ -116,11 +135,7 @@ export function AlertsPanel({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        {!isClient ? (
-            <div className="space-y-4">
-                {[...Array(3)].map((_, i) => <AlertSkeleton key={i} />)}
-            </div>
-        ) : alerts.length > 0 ? (
+        {alerts.length > 0 ? (
           <div className="space-y-4">
             {alerts.map((alert) => (
               <Link href={alert.link} key={alert.id} className="block">
