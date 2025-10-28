@@ -21,7 +21,7 @@ export default function ProfilePage() {
   const handleLogout = async () => {
     if (auth) {
       await signOut(auth);
-      redirect('/login');
+      // The main layout will handle the redirect to /login
     }
   };
 
@@ -43,7 +43,7 @@ export default function ProfilePage() {
               <div className="flex flex-col items-center space-y-4">
                 <Avatar className="h-24 w-24">
                   {user?.photoURL && <AvatarImage src={user.photoURL} alt="User Avatar" />}
-                  <AvatarFallback>{user?.displayName?.charAt(0) || 'U'}</AvatarFallback>
+                  <AvatarFallback>{user?.displayName?.charAt(0) || user?.email?.charAt(0)?.toUpperCase() || 'U'}</AvatarFallback>
                 </Avatar>
                 <div className="text-center">
                   <h3 className="text-xl font-bold">{user?.displayName || 'Fleet Manager'}</h3>
