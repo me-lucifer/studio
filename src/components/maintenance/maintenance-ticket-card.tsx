@@ -21,6 +21,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { format } from 'date-fns';
+import Link from 'next/link';
 
 interface MaintenanceTicketCardProps {
   ticket: MaintenanceTicket;
@@ -56,7 +57,9 @@ export function MaintenanceTicketCard({ ticket }: MaintenanceTicketCardProps) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem>View Details</DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href={`/maintenance/${ticket.id}`}>View Details</Link>
+            </DropdownMenuItem>
             <DropdownMenuItem>Edit Ticket</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

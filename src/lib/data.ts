@@ -121,6 +121,10 @@ export function getDriverById(id: string) {
     return drivers.find(d => d.id === id);
 }
 
+export function getTicketById(id: string) {
+    return maintenanceTickets.find(t => t.id === id);
+}
+
 export const anomalyDetectionData = {
     "V001": { "fuel_consumption_l_100km": [8.5, 8.6, 8.4, 8.7, 14.2], "mileage_km": [120, 130, 125, 128, 110] },
     "V002": { "fuel_consumption_l_100km": [9.1, 9.0, 9.2, 9.3, 9.1], "mileage_km": [150, 145, 155, 160, 152] },
