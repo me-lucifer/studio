@@ -8,6 +8,7 @@ import { Download, PlusCircle } from 'lucide-react';
 import { vehicles, drivers, fleets } from '@/lib/data';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { VehicleStatus } from '@/lib/types';
+import Link from 'next/link';
 
 const vehicleTypes = [...new Set(vehicles.map((v) => v.type))];
 const vehicleStatuses: VehicleStatus[] = ['Active', 'Maintenance', 'Down'];
@@ -36,9 +37,11 @@ export default function VehiclesPage() {
             <Download className="mr-2" />
             Export CSV
           </Button>
-          <Button>
-            <PlusCircle className="mr-2" />
-            Add Vehicle
+          <Button asChild>
+            <Link href="/vehicles/new">
+                <PlusCircle className="mr-2" />
+                Add Vehicle
+            </Link>
           </Button>
         </div>
       </PageHeader>

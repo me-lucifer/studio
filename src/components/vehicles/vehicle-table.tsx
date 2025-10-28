@@ -23,6 +23,7 @@ import { type Vehicle, type Driver } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { fuelEntries, maintenanceTickets } from '@/lib/data';
 import { format, isAfter, parseISO } from 'date-fns';
+import Link from 'next/link';
 
 interface VehicleTableProps {
   vehicles: Vehicle[];
@@ -117,7 +118,11 @@ export function VehicleTable({ vehicles, drivers }: VehicleTableProps) {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem><Pencil className="mr-2 h-4 w-4" />View / Edit</DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                            <Link href={`/vehicles/${vehicle.id}`}>
+                                <Pencil className="mr-2 h-4 w-4" />View / Edit
+                            </Link>
+                        </DropdownMenuItem>
                         <DropdownMenuItem><Wrench className="mr-2 h-4 w-4" />Schedule Maintenance</DropdownMenuItem>
                         <DropdownMenuSeparator />
                         {vehicle.status === 'Down' ? (
