@@ -1,3 +1,7 @@
+
+'use client';
+
+import * as React from 'react';
 import {
   Table,
   TableBody,
@@ -38,6 +42,12 @@ const statusVariant = {
 } as const;
 
 export function VehicleTable({ vehicles, drivers, onScheduleMaintenance }: VehicleTableProps) {
+  const [isClient, setIsClient] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   const getDriver = (driverId?: string) => drivers.find((d) => d.id === driverId);
 
   const getVehicleInfo = (vehicleId: string) => {
@@ -74,7 +84,7 @@ export function VehicleTable({ vehicles, drivers, onScheduleMaintenance }: Vehic
             </TableRow>
           </TableHeader>
           <TableBody>
-            {vehicles.length > 0 ? vehicles.map((vehicle) => {
+            {isClient && vehicles.length > 0 ? vehicles.map((vehicle) => {
               const driver = getDriver(vehicle.driver_id);
               const driverAvatar = PlaceHolderImages.find(img => img.id === driver?.avatar);
               const { lastFuelDate, nextServiceDate } = getVehicleInfo(vehicle.id);
@@ -142,7 +152,7 @@ export function VehicleTable({ vehicles, drivers, onScheduleMaintenance }: Vehic
             }) : (
                 <TableRow>
                     <TableCell colSpan={8} className="h-24 text-center">
-                        No vehicles found for the selected filters.
+                        {isClient ? 'No vehicles found for the selected filters.' : 'Loading...'}
                     </TableCell>
                 </TableRow>
             )}
