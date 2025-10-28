@@ -8,6 +8,8 @@ import { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Download } from 'lucide-react';
 import { DateRangePicker } from '@/components/shared/date-range-picker';
+import { exportToCsv } from '@/lib/utils';
+import { fuelEntries, vehicles, stations } from '@/lib/data';
 
 const reportsNav = [
   { name: 'Daily Fuel Issue Log', href: '/reports/daily-fuel-log' },
@@ -33,6 +35,32 @@ export default function ReportsLayout({ children }: { children: ReactNode }) {
   
   const showDatepicker = pathname === '/reports/daily-fuel-log';
 
+  const handleExport = () => {
+    // This is a simplified example. In a real app, you'd get the filtered data
+    // from the currently active report table component.
+    if (pathname === '/reports/daily-fuel-log') {
+        const dataToExport = fuelEntries.map(entry => ({
+            'Vehicle Type': vehicles.find(v => v.id === entry.vehicle_id)?.type,
+            'Bowser ID': 'N/A', // Placeholder
+            'Issue Date/Time': entry.ts,
+            'Odometer': entry.odo_km,
+            'Delta Odometer': entry.odo_delta_km,
+            'Quantity': entry.fuel_l,
+            'Unit Cost': entry.price_per_l,
+            'Total Cost': entry.total_cost,
+            'Cost Center': vehicles.find(v => v.id === entry.vehicle_id)?.fleet,
+            'Cost Center Description': 'N/A', // Placeholder
+            'Standard Mileage': 'N/A', // Placeholder
+            'Actual Mileage': 'N/A', // Placeholder
+            'Status': entry.status
+        }));
+        exportToCsv(dataToExport, 'daily_fuel_log');
+    } else {
+        alert(`Export for "${reportTitles[pathname]}" is not implemented yet.`);
+    }
+  };
+
+
   return (
     <div className="flex flex-col gap-6">
         <PageHeader
@@ -41,9 +69,9 @@ export default function ReportsLayout({ children }: { children: ReactNode }) {
         >
             <div className="flex items-center gap-2">
                 {showDatepicker && <DateRangePicker />}
-                <Button variant="outline">
-                <Download className="mr-2" />
-                Export CSV
+                <Button variant="outline" onClick={handleExport}>
+                    <Download className="mr-2" />
+                    Export CSV
                 </Button>
             </div>
         </PageHeader>

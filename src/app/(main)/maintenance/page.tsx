@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -10,8 +11,10 @@ import { MaintenanceFilters } from '@/components/maintenance/maintenance-filters
 import { MaintenanceTicket } from '@/lib/types';
 import { CreateWorkOrderDialog } from '@/components/maintenance/create-work-order-dialog';
 import { Button } from '@/components/ui/button';
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, Download } from 'lucide-react';
 import { Vehicle } from '@/lib/types';
+import { exportToCsv } from '@/lib/utils';
+import { format } from 'date-fns';
 
 export default function MaintenancePage() {
   const [filters, setFilters] = useState({
@@ -37,6 +40,24 @@ export default function MaintenancePage() {
   
   const handleCreateWorkOrder = () => setIsWorkOrderDialogOpen(true);
 
+  const handleExport = () => {
+    const dataToExport = filteredTickets.map(ticket => {
+        const vehicle = vehicles.find(v => v.id === ticket.vehicle_id);
+        return {
+            'Ticket ID': ticket.id,
+            'Vehicle Plate': vehicle?.plate,
+            'Work Type': ticket.type,
+            'Priority': ticket.priority,
+            'Status': ticket.status,
+            'Due Date': ticket.due_date,
+            'Vendor': ticket.vendor,
+            'Est. Cost (OMR)': ticket.est_cost.toFixed(2),
+            'Actual Cost (OMR)': ticket.actual_cost?.toFixed(2) || 'N/A',
+        }
+    });
+    exportToCsv(dataToExport, 'maintenance_tickets');
+  };
+
   return (
     <>
       <div className="flex flex-col gap-6">
@@ -44,10 +65,16 @@ export default function MaintenancePage() {
           title="Maintenance"
           description="Track and manage all maintenance tasks."
         >
-          <Button onClick={handleCreateWorkOrder}>
-            <PlusCircle className="mr-2" />
-            Create Work Order
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" onClick={handleExport}>
+                <Download className="mr-2" />
+                Export CSV
+            </Button>
+            <Button onClick={handleCreateWorkOrder}>
+                <PlusCircle className="mr-2" />
+                Create Work Order
+            </Button>
+          </div>
         </PageHeader>
         <MaintenanceFilters onFilterChange={setFilters} />
         <Tabs defaultValue="board">

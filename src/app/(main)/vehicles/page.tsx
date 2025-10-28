@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -10,6 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Vehicle, VehicleStatus } from '@/lib/types';
 import Link from 'next/link';
 import { CreateWorkOrderDialog } from '@/components/maintenance/create-work-order-dialog';
+import { exportToCsv } from '@/lib/utils';
+import { format } from 'date-fns';
 
 const vehicleTypes = [...new Set(vehicles.map((v) => v.type))];
 const vehicleStatuses: VehicleStatus[] = ['Active', 'Maintenance', 'Down'];
@@ -34,6 +37,21 @@ export default function VehiclesPage() {
     );
   });
 
+  const handleExport = () => {
+    const dataToExport = filteredVehicles.map(vehicle => {
+        const driver = drivers.find(d => d.id === vehicle.driver_id);
+        return {
+            'Plate': vehicle.plate,
+            'Type': vehicle.type,
+            'Fleet': vehicle.fleet,
+            'Driver': driver?.name || 'Unassigned',
+            'Odometer (km)': vehicle.odo_km,
+            'Status': vehicle.status,
+        };
+    });
+    exportToCsv(dataToExport, 'vehicles', fleetFilter);
+  };
+
   return (
     <>
       <div className="flex flex-col gap-6">
@@ -42,7 +60,7 @@ export default function VehiclesPage() {
           description="Manage your fleet of vehicles."
         >
           <div className="flex items-center gap-2">
-            <Button variant="outline">
+            <Button variant="outline" onClick={handleExport}>
               <Download className="mr-2" />
               Export CSV
             </Button>
