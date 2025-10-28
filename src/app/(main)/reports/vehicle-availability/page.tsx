@@ -1,16 +1,14 @@
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+'use client';
+
+import { VehicleAvailabilityReport } from '@/components/reports/vehicle-availability-report';
+import { vehicles, maintenanceTickets } from '@/lib/data';
 
 export default function VehicleAvailabilityPage() {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Coming Soon</CardTitle>
-        <CardDescription>This feature is under construction.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <p>The vehicle log and availability report will be available here.</p>
-      </CardContent>
-    </Card>
+    <VehicleAvailabilityReport
+      vehicles={vehicles}
+      maintenanceTickets={maintenanceTickets}
+    />
   );
 }
