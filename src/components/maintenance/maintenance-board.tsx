@@ -9,13 +9,14 @@ import { ScrollArea } from '../ui/scroll-area';
 interface MaintenanceBoardProps {
   tickets: MaintenanceTicket[];
   onCreateWorkOrder: () => void;
+  onEditTicket: (ticket: MaintenanceTicket) => void;
 }
 
 type Status = 'Scheduled' | 'In Progress' | 'Completed' | 'Deferred';
 
 const columns: Status[] = ['Scheduled', 'In Progress', 'Completed', 'Deferred'];
 
-export function MaintenanceBoard({ tickets, onCreateWorkOrder }: MaintenanceBoardProps) {
+export function MaintenanceBoard({ tickets, onCreateWorkOrder, onEditTicket }: MaintenanceBoardProps) {
   const ticketsByStatus = columns.reduce((acc, status) => {
     acc[status] = tickets.filter((ticket) => ticket.status === status);
     return acc;
@@ -30,7 +31,7 @@ export function MaintenanceBoard({ tickets, onCreateWorkOrder }: MaintenanceBoar
             <div className="space-y-4 p-4 pt-2">
               {ticketsByStatus[status].length > 0 ? (
                   ticketsByStatus[status].map((ticket) => (
-                      <MaintenanceTicketCard key={ticket.id} ticket={ticket} />
+                      <MaintenanceTicketCard key={ticket.id} ticket={ticket} onEdit={onEditTicket} />
                   ))
               ) : (
                   <div className="text-center text-muted-foreground text-sm py-8 border-2 border-dashed border-muted-foreground/30 rounded-lg">

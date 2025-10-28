@@ -4,19 +4,21 @@
 import { useState } from 'react';
 import { PageHeader } from '@/components/shared/page-header';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { maintenanceTickets, vehicles } from '@/lib/data';
+import { maintenanceTickets as initialMaintenanceTickets, vehicles } from '@/lib/data';
 import { MaintenanceBoard } from '@/components/maintenance/maintenance-board';
 import { MaintenanceCalendar } from '@/components/maintenance/maintenance-calendar';
 import { MaintenanceFilters } from '@/components/maintenance/maintenance-filters';
 import { MaintenanceTicket } from '@/lib/types';
 import { CreateWorkOrderDialog } from '@/components/maintenance/create-work-order-dialog';
+import { EditWorkOrderDialog } from '@/components/maintenance/edit-work-order-dialog';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, Download } from 'lucide-react';
 import { Vehicle } from '@/lib/types';
 import { exportToCsv } from '@/lib/utils';
-import { format } from 'date-fns';
+import { useToast } from '@/hooks/use-toast';
 
 export default function MaintenancePage() {
+  const [maintenanceTickets, setMaintenanceTickets] = useState<MaintenanceTicket[]>(initialMaintenanceTickets);
   const [filters, setFilters] = useState({
     fleet: 'all',
     vehicle: 'all',
@@ -24,6 +26,10 @@ export default function MaintenancePage() {
     vendor: 'all',
   });
   const [isWorkOrderDialogOpen, setIsWorkOrderDialogOpen] = useState(false);
+  const [isEditWorkOrderDialogOpen, setIsEditWorkOrderDialogOpen] = useState(false);
+  const [selectedTicket, setSelectedTicket] = useState<MaintenanceTicket | null>(null);
+
+  const { toast } = useToast();
   
   // This is a stand-in. In a real app, you'd select a vehicle in a more sophisticated way.
   const firstVehicle = vehicles[0];
@@ -39,6 +45,20 @@ export default function MaintenancePage() {
   });
   
   const handleCreateWorkOrder = () => setIsWorkOrderDialogOpen(true);
+
+  const handleEditTicket = (ticket: MaintenanceTicket) => {
+    setSelectedTicket(ticket);
+    setIsEditWorkOrderDialogOpen(true);
+  };
+  
+  const handleTicketUpdate = (updatedTicket: MaintenanceTicket) => {
+    setMaintenanceTickets(prev => prev.map(t => t.id === updatedTicket.id ? updatedTicket : t));
+    toast({
+      title: 'Ticket Updated',
+      description: `Work order #${updatedTicket.id} has been successfully updated.`,
+    });
+    setIsEditWorkOrderDialogOpen(false);
+  };
 
   const handleExport = () => {
     const dataToExport = filteredTickets.map(ticket => {
@@ -83,7 +103,11 @@ export default function MaintenancePage() {
             <TabsTrigger value="calendar">Calendar</TabsTrigger>
           </TabsList>
           <TabsContent value="board">
-            <MaintenanceBoard tickets={filteredTickets} onCreateWorkOrder={handleCreateWorkOrder} />
+            <MaintenanceBoard 
+              tickets={filteredTickets} 
+              onCreateWorkOrder={handleCreateWorkOrder}
+              onEditTicket={handleEditTicket}
+            />
           </TabsContent>
           <TabsContent value="calendar">
             <MaintenanceCalendar tickets={filteredTickets} />
@@ -95,6 +119,14 @@ export default function MaintenancePage() {
             isOpen={isWorkOrderDialogOpen}
             setIsOpen={setIsWorkOrderDialogOpen}
             vehicle={firstVehicle}
+        />
+      )}
+      {selectedTicket && (
+        <EditWorkOrderDialog
+            isOpen={isEditWorkOrderDialogOpen}
+            setIsOpen={setIsEditWorkOrderDialogOpen}
+            ticket={selectedTicket}
+            onTicketUpdate={handleTicketUpdate}
         />
       )}
     </>

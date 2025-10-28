@@ -25,6 +25,7 @@ import Link from 'next/link';
 
 interface MaintenanceTicketCardProps {
   ticket: MaintenanceTicket;
+  onEdit: (ticket: MaintenanceTicket) => void;
 }
 
 const priorityVariant = {
@@ -39,7 +40,7 @@ const typeIcon = {
     Inspection: ScanEye
 }
 
-export function MaintenanceTicketCard({ ticket }: MaintenanceTicketCardProps) {
+export function MaintenanceTicketCard({ ticket, onEdit }: MaintenanceTicketCardProps) {
   const vehicle = vehicles.find((v) => v.id === ticket.vehicle_id);
   const Icon = typeIcon[ticket.type] || Wrench;
 
@@ -60,7 +61,7 @@ export function MaintenanceTicketCard({ ticket }: MaintenanceTicketCardProps) {
             <DropdownMenuItem asChild>
               <Link href={`/maintenance/${ticket.id}`}>View Details</Link>
             </DropdownMenuItem>
-            <DropdownMenuItem>Edit Ticket</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => onEdit(ticket)}>Edit Ticket</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </CardHeader>
