@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -53,6 +53,12 @@ const getServiceBadgeVariant = (dueDate: Date) => {
 };
 
 export function VehicleOverviewTab({ vehicle }: VehicleOverviewTabProps) {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   const vehicleData = useMemo(() => {
     const sevenDaysAgo = subDays(new Date(), 7);
 
@@ -141,7 +147,7 @@ export function VehicleOverviewTab({ vehicle }: VehicleOverviewTabProps) {
                 <h4 className="font-semibold flex items-center gap-2">
                   <Fuel size={16} /> Last Fuel
                 </h4>
-                {vehicleData.lastFuelEntry ? (
+                {vehicleData.lastFuelEntry && isClient ? (
                   <>
                     <p>
                       <strong>Date:</strong>{' '}
@@ -156,14 +162,14 @@ export function VehicleOverviewTab({ vehicle }: VehicleOverviewTabProps) {
                     </p>
                   </>
                 ) : (
-                  <p className="text-muted-foreground">No fuel entries found.</p>
+                  <p className="text-muted-foreground">{isClient ? 'No fuel entries found.' : 'Loading...'}</p>
                 )}
               </div>
               <div className="space-y-4">
                 <h4 className="font-semibold flex items-center gap-2">
                   <Wrench size={16} /> Next Service
                 </h4>
-                {vehicleData.nextService ? (
+                {vehicleData.nextService && isClient ? (
                   <>
                     <div className="flex items-center gap-2">
                       <strong>Date:</strong>
@@ -179,7 +185,7 @@ export function VehicleOverviewTab({ vehicle }: VehicleOverviewTabProps) {
                     </p>
                   </>
                 ) : (
-                  <p className="text-muted-foreground">No upcoming services.</p>
+                  <p className="text-muted-foreground">{isClient ? 'No upcoming services.' : 'Loading...'}</p>
                 )}
               </div>
               <div className="space-y-4">
@@ -188,7 +194,7 @@ export function VehicleOverviewTab({ vehicle }: VehicleOverviewTabProps) {
                 </h4>
                 <p>
                   <strong>Avg (7d):</strong>{' '}
-                  {vehicleData.avgConsumption.toFixed(2)} L/100km
+                  {isClient ? `${vehicleData.avgConsumption.toFixed(2)} L/100km` : '...'}
                 </p>
               </div>
               <div className="space-y-4">
@@ -197,7 +203,7 @@ export function VehicleOverviewTab({ vehicle }: VehicleOverviewTabProps) {
                 </h4>
                 <p>
                   <strong>Total (7d):</strong>{' '}
-                  {vehicleData.totalDistanceLast7Days.toLocaleString()} km
+                  {isClient ? `${vehicleData.totalDistanceLast7Days.toLocaleString()} km` : '...'}
                 </p>
               </div>
               <div className="space-y-1 col-span-2">
@@ -205,14 +211,18 @@ export function VehicleOverviewTab({ vehicle }: VehicleOverviewTabProps) {
                   <AlertTriangle size={16} /> Flags (7d)
                 </h4>
                 <div className="flex flex-wrap gap-2">
-                  {vehicleData.flagsLast7Days.length > 0 ? (
-                    vehicleData.flagsLast7Days.map((flag) => (
-                      <Badge key={flag} variant="destructive">
-                        {flag}
-                      </Badge>
-                    ))
+                  {isClient ? (
+                    vehicleData.flagsLast7Days.length > 0 ? (
+                      vehicleData.flagsLast7Days.map((flag) => (
+                        <Badge key={flag} variant="destructive">
+                          {flag}
+                        </Badge>
+                      ))
+                    ) : (
+                      <p className="text-muted-foreground">No flags raised.</p>
+                    )
                   ) : (
-                    <p className="text-muted-foreground">No flags raised.</p>
+                    <p className="text-muted-foreground">Loading...</p>
                   )}
                 </div>
               </div>
@@ -237,7 +247,7 @@ export function VehicleOverviewTab({ vehicle }: VehicleOverviewTabProps) {
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {vehicleData.recentActivity.length > 0 ? (
+                    {isClient && vehicleData.recentActivity.length > 0 ? (
                         vehicleData.recentActivity.map((event, index) => (
                             <TableRow key={index}>
                                 <TableCell className="w-1/3">{format(event.date, 'PP')}</TableCell>
@@ -255,7 +265,7 @@ export function VehicleOverviewTab({ vehicle }: VehicleOverviewTabProps) {
                     ) : (
                         <TableRow>
                             <TableCell colSpan={2} className="text-center h-24">
-                                No recent activity.
+                                {isClient ? 'No recent activity.' : 'Loading...'}
                             </TableCell>
                         </TableRow>
                     )}
@@ -267,3 +277,5 @@ export function VehicleOverviewTab({ vehicle }: VehicleOverviewTabProps) {
     </div>
   );
 }
+
+    
