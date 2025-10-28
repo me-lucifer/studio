@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
@@ -49,7 +50,7 @@ export function FuelCostByStationChart({
       if (!acc[entry.station]) {
         acc[entry.station] = 0;
       }
-      acc[entry.station] += entry.total_cost;
+      acc[entry.station] += entry.total_cost || 0;
       return acc;
     }, {} as Record<string, number>);
 
@@ -98,3 +99,5 @@ export function FuelCostByStationChart({
     </Card>
   );
 }
+
+    

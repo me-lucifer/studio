@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useEffect } from 'react';
@@ -19,7 +20,7 @@ export function FuelConsumptionReport({ entries }: FuelConsumptionReportProps) {
 
   const kpis = useMemo(() => {
     const totalLiters = entries.reduce((sum, entry) => sum + entry.fuel_l, 0);
-    const totalCost = entries.reduce((sum, entry) => sum + entry.total_cost, 0);
+    const totalCost = entries.reduce((sum, entry) => sum + (entry.total_cost || 0), 0);
     const avgPricePerLiter = totalLiters > 0 ? totalCost / totalLiters : 0;
     return { totalLiters, totalCost, avgPricePerLiter };
   }, [entries]);
@@ -48,20 +49,22 @@ export function FuelConsumptionReport({ entries }: FuelConsumptionReportProps) {
             pivot[entry.fleet][entry.station] = { liters: 0, cost: 0 };
         }
 
+        const cost = entry.total_cost || 0;
+
         pivot[entry.fleet][entry.station].liters += entry.fuel_l;
-        pivot[entry.fleet][entry.station].cost += entry.total_cost;
+        pivot[entry.fleet][entry.station].cost += cost;
 
         fleetTotals[entry.fleet].liters += entry.fuel_l;
-        fleetTotals[entry.fleet].cost += entry.total_cost;
+        fleetTotals[entry.fleet].cost += cost;
 
         if (!stationTotals[entry.station]) {
             stationTotals[entry.station] = { liters: 0, cost: 0 };
         }
         stationTotals[entry.station].liters += entry.fuel_l;
-        stationTotals[entry.station].cost += entry.total_cost;
+        stationTotals[entry.station].cost += cost;
         
         grandTotals.liters += entry.fuel_l;
-        grandTotals.cost += entry.total_cost;
+        grandTotals.cost += cost;
     });
 
     return { pivot, fleetTotals, stationTotals, grandTotals };
@@ -171,3 +174,5 @@ export function FuelConsumptionReport({ entries }: FuelConsumptionReportProps) {
     </div>
   );
 }
+
+    

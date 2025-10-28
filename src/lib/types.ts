@@ -45,6 +45,8 @@ export type FuelEntry = {
   flags: ('odo delta high' | 'fuel over max' | 'low ocr')[];
   status: 'Submitted' | 'Approved' | 'Rejected';
   ocr_confidence: number;
+  price_per_l?: number;
+  total_cost?: number;
 };
 
 export type MaintenanceTicket = {
@@ -69,3 +71,5 @@ export type Maintenance = {
   cost: number;
   notes: string;
 };
+
+    

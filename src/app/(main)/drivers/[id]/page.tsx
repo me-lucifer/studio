@@ -326,7 +326,6 @@ export default function DriverDetailPage() {
                         <span className="text-2xl font-bold text-primary">{selectedFuelEntry.fuel_l.toFixed(2)} L</span>
                     </div>
                     <div className="text-right">
-                        <span className="text-sm text-muted-foreground">@ {selectedFuelEntry.price_per_l.toFixed(3)} OMR/L</span>
                         <p className="text-sm">{selectedFuelEntry.station}</p>
                     </div>
                 </div>
@@ -439,3 +438,5 @@ export default function DriverDetailPage() {
     </>
   );
 }
+
+    

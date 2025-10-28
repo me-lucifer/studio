@@ -73,6 +73,7 @@ for (let i = 9; i >= 0; i--) {
         const odo_delta_km = Math.floor(Math.random() * 200) + 50; // 50 to 250 km
         const odo_km = lastOdo[vehicle.id] + odo_delta_km;
         lastOdo[vehicle.id] = odo_km;
+        const price_per_l = 0.23 + Math.random() * 0.02;
 
         const flags: ('odo delta high' | 'fuel over max' | 'low ocr')[] = [];
         let ocr_confidence = Math.floor(Math.random() * 10) + 90; // 90 to 100
@@ -102,6 +103,8 @@ for (let i = 9; i >= 0; i--) {
             flags,
             status: flags.length > 0 ? 'Submitted' : ['Approved', 'Submitted', 'Rejected'][Math.floor(Math.random() * 3)] as 'Submitted' | 'Approved' | 'Rejected',
             ocr_confidence,
+            price_per_l: price_per_l,
+            total_cost: fuel_l * price_per_l,
         });
     }
 }
@@ -136,6 +139,8 @@ export const anomalyDetectionData = {
     "V001": { "fuel_consumption_l_100km": [8.5, 8.6, 8.4, 8.7, 14.2], "mileage_km": [120, 130, 125, 128, 110] },
     "V010": { "fuel_consumption_l_100km": [9.1, 9.0, 9.2, 9.3, 9.1], "mileage_km": [150, 145, 155, 160, 152] },
 };
+
+    
 
     
 

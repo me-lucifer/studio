@@ -262,7 +262,6 @@ export function VehicleFuelTab({ vehicle }: VehicleFuelTabProps) {
                         <span className="text-2xl font-bold text-primary">{selectedEntry.fuel_l.toFixed(2)} L</span>
                     </div>
                     <div className="text-right">
-                        <span className="text-sm text-muted-foreground">@ {selectedEntry.price_per_l.toFixed(3)} OMR/L</span>
                         <p className="text-sm">{selectedEntry.station}</p>
                     </div>
                 </div>
@@ -379,3 +378,5 @@ export function VehicleFuelTab({ vehicle }: VehicleFuelTabProps) {
     </>
   );
 }
+
+    
