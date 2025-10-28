@@ -38,7 +38,7 @@ import {
   } from "@/components/ui/alert-dialog"
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal, Eye, CheckCircle, XCircle, AlertTriangle, User, Truck, Gauge, Fuel, ShoppingCart, StickyNote, Paperclip, FileImage } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { type Vehicle, type Driver, type FuelEntry } from '@/lib/types';
 import { format } from 'date-fns';
 import {
@@ -93,12 +93,13 @@ export function FuelQueueTable({
   };
 
   const filteredEntries = React.useMemo(() => {
+    if (!isClient) return [];
     if (activeTab === 'all') return fuelEntries;
     if (activeTab === 'flagged') return fuelEntries.filter(e => e.flags.length > 0);
     return fuelEntries.filter(
       (entry) => entry.status.toLowerCase() === activeTab
     );
-  }, [activeTab, fuelEntries]);
+  }, [activeTab, fuelEntries, isClient]);
 
   const flagIcons: { [key: string]: React.ElementType } = {
     'odo delta high': AlertTriangle,
