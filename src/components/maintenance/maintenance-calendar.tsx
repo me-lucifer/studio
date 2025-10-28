@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -11,7 +12,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { Button } from '../ui/button';
 import { ScrollArea } from '../ui/scroll-area';
 
 interface MaintenanceCalendarProps {
@@ -41,8 +41,6 @@ export function MaintenanceCalendar({ tickets }: MaintenanceCalendarProps) {
   const modifiersStyles = {
     scheduled: {
       fontWeight: 'bold',
-      backgroundColor: 'hsl(var(--primary) / 0.1)',
-      borderRadius: '9999px'
     },
   };
   
@@ -66,36 +64,45 @@ export function MaintenanceCalendar({ tickets }: MaintenanceCalendarProps) {
                 DayContent: (props) => {
                   const dayKey = format(props.date, 'yyyy-MM-dd');
                   const dayTickets = ticketsByDay[dayKey] || [];
-                  if (dayTickets.length > 0) {
-                    return (
+                  const isScheduled = dayTickets.length > 0;
+                  return (
+                    <div className="relative flex items-center justify-center h-9 w-9">
+                      {isScheduled ? (
                         <Popover>
-                            <PopoverTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-9 w-9 relative">
-                                    {props.date.getDate()}
-                                    <span className="absolute top-0 right-0 block h-2 w-2 transform translate-x-1/2 -translate-y-1/2 rounded-full bg-primary ring-2 ring-background"></span>
-                                </Button>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-80">
-                                <div className="grid gap-4">
-                                <div className="space-y-2">
-                                    <h4 className="font-medium leading-none">
-                                    Maintenance for {format(props.date, 'PP')}
-                                    </h4>
-                                    <p className="text-sm text-muted-foreground">
-                                    {dayTickets.length} ticket(s) scheduled.
-                                    </p>
-                                </div>
-                                <div className="grid gap-2">
-                                    {dayTickets.map(ticket => (
-                                        <div key={ticket.id} className="text-sm">{ticket.type} for {ticket.vehicle_id}</div>
-                                    ))}
-                                </div>
-                                </div>
-                            </PopoverContent>
+                          <PopoverTrigger asChild>
+                            <div
+                              className="absolute inset-0 flex items-center justify-center bg-primary/10 rounded-full cursor-pointer"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <span>{props.date.getDate()}</span>
+                              <span className="absolute top-0 right-0 block h-2 w-2 transform translate-x-1/2 -translate-y-1/2 rounded-full bg-primary ring-2 ring-background"></span>
+                            </div>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-80">
+                            <div className="grid gap-4">
+                              <div className="space-y-2">
+                                <h4 className="font-medium leading-none">
+                                  Maintenance for {format(props.date, 'PP')}
+                                </h4>
+                                <p className="text-sm text-muted-foreground">
+                                  {dayTickets.length} ticket(s) scheduled.
+                                </p>
+                              </div>
+                              <div className="grid gap-2">
+                                {dayTickets.map((ticket) => (
+                                  <div key={ticket.id} className="text-sm">
+                                    {ticket.type} for {ticket.vehicle_id}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          </PopoverContent>
                         </Popover>
-                    );
-                  }
-                  return <div className="flex items-center justify-center h-9 w-9">{props.date.getDate()}</div>;
+                      ) : (
+                        <span>{props.date.getDate()}</span>
+                      )}
+                    </div>
+                  );
                 },
               }}
             />
