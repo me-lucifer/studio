@@ -1,3 +1,4 @@
+
 export type Fleet = {
   id: string;
   name: string;
@@ -9,7 +10,7 @@ export type Station = {
 };
 
 export type VehicleStatus = 'Active' | 'Maintenance' | 'Down';
-export type DriverStatus = 'Active' | 'On Leave';
+export type DriverStatus = 'Active' | 'Inactive';
 
 export type Vehicle = {
   id: string;

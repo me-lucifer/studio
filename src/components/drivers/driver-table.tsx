@@ -18,9 +18,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, Pencil, AlertTriangle } from 'lucide-react';
+import { MoreHorizontal, Pencil, AlertTriangle, Info } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { type Vehicle, type Driver, type FuelEntry } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { format, isAfter, parseISO } from 'date-fns';
@@ -35,8 +36,14 @@ interface DriverTableProps {
 
 const statusVariant = {
   Active: 'success',
-  'On Leave': 'secondary',
+  Inactive: 'secondary',
 } as const;
+
+const flagTooltips = {
+  'low ocr': 'OCR confidence under threshold on latest odometer photo.',
+  'fuel over max': 'Dispensed liters exceed the configured tank capacity.',
+  'odo delta high': 'Unusual distance since last fill (> configured threshold).',
+};
 
 export function DriverTable({ drivers, vehicles, fuelEntries }: DriverTableProps) {
   const [isClient, setIsClient] = useState(false);
@@ -46,6 +53,7 @@ export function DriverTable({ drivers, vehicles, fuelEntries }: DriverTableProps
   }, []);
 
   const driverData = useMemo(() => {
+    if (!isClient) return [];
     return drivers.map(driver => {
       const assignedVehicle = vehicles.find(v => v.driver_id === driver.id);
       const driverFuelEntries = fuelEntries.filter(fe => fe.driver_id === driver.id);
@@ -54,16 +62,18 @@ export function DriverTable({ drivers, vehicles, fuelEntries }: DriverTableProps
         isAfter(parseISO(b.ts), parseISO(a.ts)) ? 1 : -1
       )[0];
 
-      const flagCount = driverFuelEntries.reduce((acc, entry) => acc + entry.flags.length, 0);
+      const flags = driverFuelEntries.flatMap(entry => entry.flags);
+      const uniqueFlags = [...new Set(flags)];
 
       return {
         ...driver,
         assignedVehicle,
         lastSubmissionDate: lastSubmission ? parseISO(lastSubmission.ts) : null,
-        flagCount,
+        flagCount: flags.length,
+        uniqueFlags,
       };
     });
-  }, [drivers, vehicles, fuelEntries]);
+  }, [drivers, vehicles, fuelEntries, isClient]);
 
   return (
     <Card>
@@ -106,10 +116,24 @@ export function DriverTable({ drivers, vehicles, fuelEntries }: DriverTableProps
                   <TableCell>{driver.lastSubmissionDate ? format(driver.lastSubmissionDate, 'PP') : 'N/A'}</TableCell>
                   <TableCell>
                     {driver.flagCount > 0 ? (
-                      <Badge variant="destructive" className="gap-1.5 pl-1.5">
-                        <AlertTriangle className="h-3 w-3" />
-                        {driver.flagCount}
-                      </Badge>
+                      <div className="flex items-center gap-1.5">
+                        <Badge variant="destructive" className="gap-1.5 pl-1.5">
+                          <AlertTriangle className="h-3 w-3" />
+                          {driver.flagCount}
+                        </Badge>
+                        <div className="flex gap-1">
+                          {driver.uniqueFlags.map(flag => (
+                            <Tooltip key={flag}>
+                              <TooltipTrigger asChild>
+                                <Info className="h-4 w-4 text-muted-foreground cursor-help" />
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>{flagTooltips[flag]}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          ))}
+                        </div>
+                      </div>
                     ) : (
                       '0'
                     )}

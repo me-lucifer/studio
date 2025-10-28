@@ -1,3 +1,4 @@
+
 import {
   type Driver,
   type Vehicle,
@@ -22,9 +23,9 @@ export const stations: Station[] = [
 export const drivers: Driver[] = [
   { id: 'D001', name: 'John Doe', contact: '555-0101', licenseNumber: 'B64S-987P-342L', avatar: 'driver1', status: 'Active' },
   { id: 'D002', name: 'Jane Smith', contact: '555-0102', licenseNumber: 'C75T-898Q-453M', avatar: 'driver2', status: 'Active' },
-  { id: 'D003', name: 'Mike Johnson', contact: '555-0103', licenseNumber: 'D86U-765R-564N', avatar: 'driver3', status: 'On Leave' },
+  { id: 'D003', name: 'Mike Johnson', contact: '555-0103', licenseNumber: 'D86U-765R-564N', avatar: 'driver3', status: 'Active' },
   { id: 'D004', name: 'Emily Davis', contact: '555-0104', licenseNumber: 'E97V-654S-675O', avatar: 'driver4', status: 'Active' },
-  { id: 'D005', name: 'Chris Brown', contact: '555-0105', licenseNumber: 'F08W-543T-786P', avatar: 'driver5', status: 'Active' },
+  { id: 'D005', name: 'Chris Brown', contact: '555-0105', licenseNumber: 'F08W-543T-786P', avatar: 'driver5', status: 'Inactive' },
 ];
 
 export const vehicles: Vehicle[] = [
@@ -85,6 +86,10 @@ for (let i = 9; i >= 0; i--) {
             flags.push('low ocr');
             ocr_confidence = Math.floor(Math.random() * 30) + 50; // 50 to 80
         }
+        if (Math.random() < 0.05) {
+            flags.push('fuel over max');
+        }
+
 
         fuelEntries.push({
             id: `FE${date.getTime()}${j}`,
