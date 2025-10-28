@@ -237,7 +237,7 @@ export function FuelQueueTable({
                   }) : (
                     <TableRow>
                         <TableCell colSpan={12} className="h-24 text-center">
-                            No fuel entries in this category.
+                            {isClient ? 'No fuel entries in this category.' : 'Loading...'}
                         </TableCell>
                     </TableRow>
                   )}
@@ -322,7 +322,7 @@ export function FuelQueueTable({
 
                   <h3 className="font-semibold text-lg flex items-center gap-2"><ShoppingCart size={20} /> Transaction</h3>
                   <div className="grid grid-cols-2 gap-4 text-sm">
-                    <p><strong>Payment Method:</strong> <Badge variant="secondary" className="capitalize">{selectedEntry.payment}</Badge></p>
+                    <div><strong>Payment Method:</strong> <Badge variant="secondary" className="capitalize">{selectedEntry.payment}</Badge></div>
                   </div>
                   <Separator />
 
@@ -388,5 +388,3 @@ export function FuelQueueTable({
     </>
   );
 }
-
-    
